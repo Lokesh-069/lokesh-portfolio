@@ -1,0 +1,636 @@
+/* Use separate scale and translate properties so the effects don't replace
+   the existing Framer Motion transforms on cards, icons and the fixed HUD. */
+.lv-pointer {
+  visibility: hidden;
+}
+@media (min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body.lv-cursor:not(:has(dialog[open])) .lv-pointer {
+    visibility: visible;
+  }
+  body.lv-cursor:not(:has(dialog[open])),
+  body.lv-cursor:not(:has(dialog[open])) * {
+    cursor: none !important;
+  }
+}
+button:not(:disabled),
+summary {
+  cursor: pointer;
+}
+button:not(:disabled),
+a[href],
+summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.world-hud a {
+  position: relative;
+}
+.world-hud a[aria-current="location"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--primary);
+  box-shadow: 0 0 9px var(--primary);
+}
+.lv-tap {
+  position: fixed;
+  z-index: 10001;
+  pointer-events: none;
+  display: block;
+  width: 0;
+  height: 0;
+  color: var(--primary);
+}
+dialog .lv-tap {
+  position: absolute;
+}
+.lv-tap i {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  box-shadow: 0 0 5px currentColor;
+  animation: lv-pixels 0.4s ease-out both;
+}
+.lv-tap i:nth-child(odd) {
+  color: var(--gold);
+}
+.lv-tap i:nth-child(4n) {
+  color: var(--accent);
+}
+@keyframes lv-pixels {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(90deg) scale(0.45);
+  }
+}
+.lv-inspect {
+  position: relative;
+  overflow: hidden;
+}
+.lv-inspect::after,
+.lv-start::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 36%,
+    rgb(170 255 255 / 0.12) 48%,
+    rgb(255 255 255 / 0.23) 49% 51%,
+    transparent 61%
+  );
+  transform: translateX(-105%);
+}
+.lv-start {
+  position: relative;
+  overflow: hidden;
+}
+.lv-preview[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: min(94vw, 530px);
+  max-height: min(92dvh, 950px);
+  border: 3px solid var(--border);
+  box-shadow:
+    inset 0 0 0 2px var(--muted),
+    6px 6px var(--void),
+    0 0 34px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.lv-preview[open][data-kind="Certificate"] {
+  width: min(94vw, 720px);
+}
+.lv-preview[open][data-kind="Image"] {
+  width: min(94vw, 1050px);
+}
+.lv-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 1vw, 12px);
+  flex: none;
+  background: var(--muted);
+  padding: 6px 8px;
+  border-bottom: 3px solid var(--border);
+  font-size: clamp(8px, 2vw, 11px);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.lv-preview-bar button {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  color: var(--primary);
+  background: var(--card);
+  box-shadow:
+    inset 2px 2px #ffffff18,
+    2px 2px var(--void);
+}
+.lv-preview-bar button:last-child {
+  color: var(--foreground);
+}
+.lv-preview-bar button:hover,
+.lv-preview-bar button:focus-visible {
+  color: var(--card);
+  background: var(--primary);
+}
+.lv-preview-body {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: clamp(14px, 4vw, 24px);
+  overflow-wrap: anywhere;
+  scrollbar-color: var(--primary) var(--muted);
+}
+.lv-preview-body .pixel-btn {
+  line-height: 1.6;
+  font-size: clamp(9px, 2vw, 12px);
+  padding-inline: 12px;
+}
+.lv-preview-body h3 {
+  line-height: 1.65;
+}
+.lv-preview-body[data-direction="forward"] {
+  --entry-x: 32px;
+}
+.lv-preview-body[data-direction="back"] {
+  --entry-x: -32px;
+}
+.lv-stage {
+  height: clamp(78px, 15dvh, 124px);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  margin: 0 0 15px;
+  display: grid;
+  place-items: center;
+  background: var(--night-1);
+  border: 2px solid var(--border);
+}
+.lv-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.23;
+  background: radial-gradient(ellipse 53% 95% at 50% 68%, currentColor, transparent);
+}
+.lv-stage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lv-stage-icon {
+  font-size: clamp(34px, 7dvh, 52px);
+  line-height: 1;
+  padding-bottom: 13px;
+  position: relative;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, currentColor 55%, transparent));
+}
+.lv-picture {
+  position: relative;
+  margin-bottom: 18px;
+  border: 2px solid var(--border);
+  background: var(--night-1);
+}
+.lv-picture-window {
+  max-height: 57dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.lv-picture-window button {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+  touch-action: pan-y pinch-zoom;
+}
+.lv-picture-window button:focus-visible {
+  outline-offset: -4px;
+}
+.lv-picture-window button img {
+  display: block;
+  width: 100%;
+  max-height: 57dvh;
+  object-fit: contain;
+  image-rendering: auto;
+  margin: 0;
+}
+.lv-picture[data-zoomed="true"] button {
+  width: 200%;
+  cursor: zoom-out;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.lv-picture[data-zoomed="true"] img {
+  max-height: none;
+}
+.lv-picture span,
+.lv-figure span {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  font-size: 17px;
+  line-height: 1.2;
+  border: 1px solid var(--primary);
+  padding: 3px 8px;
+  color: var(--primary);
+  background: var(--night-1);
+}
+.lv-figure {
+  display: block;
+  width: 100%;
+  border: 2px solid var(--border);
+  margin: 20px 0;
+}
+.study .lv-figure img {
+  margin: 0;
+  width: 100%;
+}
+.lv-pickup {
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+  translate: -50% -100%;
+  font-size: clamp(10px, 2vw, 16px);
+  text-shadow: 2px 2px var(--void);
+}
+.lv-score {
+  display: inline-block;
+}
+.lv-hit {
+  outline: 3px solid var(--destructive);
+}
+.lv-hazard::after {
+  content: "×";
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  font: bold clamp(10px, 2vmin, 22px)/1 monospace;
+  color: var(--void);
+}
+.lv-energy::after {
+  content: "";
+  position: absolute;
+  inset: 27%;
+  border: 2px solid #fff9;
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lv-start {
+    animation: lv-beacon 2.6s ease-in-out infinite;
+  }
+  .lv-start::after {
+    animation: lv-sheen 4.5s ease-out infinite;
+  }
+  .lv-inspect {
+    transition:
+      translate 0.22s ease,
+      border-color 0.22s ease,
+      filter 0.22s ease;
+  }
+  .lv-inspect:focus-visible::after {
+    animation: lv-sheen 1.2s ease-out;
+  }
+  .world-hud a[aria-current="location"]::after {
+    animation: lv-fill 0.26s ease-out;
+  }
+  :is(button:not(:disabled), a[href], summary):active:not(.lv-picture button) {
+    scale: 0.96;
+    transition: scale 65ms ease-out;
+  }
+  .pixel-btn:active,
+  .lv-preview-bar button:active {
+    box-shadow: inset 3px 3px #05062350;
+  }
+  :is(.axes, [role="group"], #achievements, #skills) button[aria-pressed="true"] {
+    animation: lv-equip 0.32s ease-out;
+  }
+  #skills button[aria-pressed="true"] img {
+    filter: drop-shadow(0 0 9px var(--primary));
+  }
+  #skills button[aria-pressed="true"] {
+    background: var(--muted);
+  }
+  dialog[open] {
+    animation: lv-pop 0.24s cubic-bezier(0.18, 0.78, 0.32, 1.14);
+  }
+  dialog[open]::backdrop {
+    animation: lv-fade 0.2s ease;
+  }
+  dialog[data-closing]::backdrop {
+    animation: lv-fade 0.13s ease reverse both;
+  }
+  .lv-preview-body {
+    animation: lv-slide 0.25s ease-out;
+  }
+  .lv-stage-icon {
+    animation: lv-hover 3s ease-in-out infinite;
+  }
+  .lv-runes path {
+    animation: lv-dust 2.2s linear infinite;
+  }
+  .lv-tags span {
+    animation: lv-rise 0.3s ease-out backwards;
+  }
+  .lv-tags span:nth-child(2n) {
+    animation-delay: 0.045s;
+  }
+  .lv-tags span:nth-child(3n) {
+    animation-delay: 0.09s;
+  }
+  .lv-picture img,
+  .lv-figure img {
+    animation: lv-fade 0.24s ease-out;
+  }
+  .lv-chat {
+    animation: lv-pop 0.21s ease-out;
+    transform-origin: bottom right;
+  }
+  .lv-chat [role="log"] > div:last-child,
+  .lv-reveal,
+  .study article,
+  details[open] > :not(summary) {
+    animation: lv-rise 0.27s ease-out;
+  }
+  .study .pipe li {
+    animation: lv-rise 0.35s ease-out backwards;
+  }
+  .study .pipe li:nth-child(2) {
+    animation-delay: 0.07s;
+  }
+  .study .pipe li:nth-child(3) {
+    animation-delay: 0.14s;
+  }
+  .study .pipe li:nth-child(4) {
+    animation-delay: 0.21s;
+  }
+  .lv-wave {
+    stroke-dasharray: 1;
+    animation: lv-draw 0.48s ease-out;
+  }
+  .lv-sample {
+    animation: lv-equip 0.26s ease-out;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .lv-energy {
+    animation: lv-cube 2s ease-in-out infinite;
+  }
+  .lv-hit {
+    animation: lv-shake 0.2s ease-out;
+  }
+  .lv-score {
+    animation: lv-equip 0.3s ease-out;
+  }
+  .lv-pickup {
+    animation: lv-reward 0.63s ease-out both;
+  }
+  #contact :is(input, textarea) {
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lv-inspect:hover {
+    border-color: var(--primary);
+    filter: drop-shadow(0 4px 8px #0ed8f229);
+  }
+  #projects .lv-inspect:hover,
+  .lv-figure:hover {
+    translate: 0 -4px;
+  }
+  .lv-inspect:hover::after {
+    animation: lv-sheen 1.45s ease-out;
+  }
+  .lv-figure img {
+    transition: scale 0.28s;
+  }
+  .lv-figure:hover img {
+    scale: 1.025;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv-tap {
+    display: none;
+  }
+  .arcade *,
+  .world-hud *,
+  .lv-inspect,
+  .pixel-btn,
+  .lv-preview * {
+    transition: none !important;
+  }
+}
+@keyframes lv-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lv-pop {
+  from {
+    transform: scale(0.935) translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes lv-slide {
+  from {
+    transform: translateX(var(--entry-x, 0));
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes lv-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes lv-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lv-rise {
+  from {
+    transform: translateY(9px);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes lv-hover {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes lv-dust {
+  0% {
+    opacity: 0;
+    transform: translateY(21px);
+  }
+  30%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-23px);
+  }
+}
+@keyframes lv-sheen {
+  0% {
+    transform: translateX(-105%);
+  }
+  43%,
+  100% {
+    transform: translateX(105%);
+  }
+}
+@keyframes lv-equip {
+  0% {
+    scale: 0.96;
+  }
+  48% {
+    scale: 1.06;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes lv-beacon {
+  0%,
+  100% {
+    box-shadow:
+      inset -3px -3px #0004,
+      inset 3px 3px #fff5,
+      4px 4px #0009,
+      0 0 10px #00e3f232;
+  }
+  50% {
+    box-shadow:
+      inset -3px -3px #0004,
+      inset 3px 3px #fff5,
+      4px 4px #0009,
+      0 0 26px #00e3f282;
+  }
+}
+@keyframes lv-cube {
+  0%,
+  100% {
+    translate: 0 -1px;
+  }
+  50% {
+    translate: 0 2px;
+  }
+}
+@keyframes lv-shake {
+  25% {
+    translate: -3px 0;
+  }
+  75% {
+    translate: 3px 0;
+  }
+}
+@keyframes lv-reward {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+
+@media (max-width: 365px) {
+  .lv-preview-bar .lv-kind {
+    display: none;
+  }
+  .lv-preview-bar {
+    gap: 10px;
+  }
+  .lv-preview-body h3 {
+    font-size: 13px;
+  }
+}
+.lv-scroll {
+  box-shadow:
+    0 0 32px color-mix(in srgb, var(--gold) 18%, transparent),
+    inset 0 0 24px color-mix(in srgb, var(--gold) 9%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lv-scroll {
+    transition: box-shadow 0.3s;
+  }
+  .lv-scroll:focus-within,
+  .lv-scroll:hover {
+    box-shadow:
+      0 0 38px color-mix(in srgb, var(--gold) 32%, transparent),
+      inset 0 0 30px color-mix(in srgb, var(--gold) 16%, transparent);
+  }
+  .lv-scroll > div:has(+ .font-pixel) {
+    transition: scale 0.24s;
+  }
+  .lv-scroll:hover > div:has(+ .font-pixel) {
+    scale: 1.1;
+  }
+  #contact button[type="submit"] svg:not(.animate-spin) {
+    transition: translate 0.24s;
+  }
+  #contact button[type="submit"]:hover svg:not(.animate-spin) {
+    translate: 3px -3px;
+  }
+  #contact form div:focus-within > svg {
+    color: var(--primary);
+  }
+  dialog[aria-label="Quick travel"] > button {
+    transition: padding-inline-start 0.18s;
+  }
+  dialog[aria-label="Quick travel"] > button:is(:focus-visible, :hover) {
+    padding-inline-start: 8px;
+    color: var(--primary);
+  }
+}

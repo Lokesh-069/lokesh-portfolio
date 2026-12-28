@@ -79,13 +79,23 @@ export default function Pulse() {
             <path key={v} d={"M8 " + v + "h434"} stroke="#384372" />
           ))}
           <polyline
+            key={event.id + "-" + axis}
+            className="lv-wave"
+            pathLength="1"
             fill="none"
             stroke="var(--ice)"
             strokeWidth="2"
             points={values.map((v, i) => x(i) + "," + y(v)).join(" ")}
           />
           <path d={"M" + x(point) + " 0v123"} stroke="#ffe38b" strokeDasharray="4 4" />
-          <circle cx={x(point)} cy={y(values[point])} r={5} fill="#ffe38b" />
+          <circle
+            key={point}
+            className="lv-sample"
+            cx={x(point)}
+            cy={y(values[point])}
+            r={5}
+            fill="#ffe38b"
+          />
         </svg>
         <input
           type="range"

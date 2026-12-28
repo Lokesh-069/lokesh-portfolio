@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useRef, useMemo, useState } from "react";
+import { Preview, ZoomPicture } from "./Preview";
+import { useMemo, useState } from "react";
 
 export type Certificate = {
   id: string;
@@ -195,13 +196,14 @@ function CertificateCard({
   return (
     <motion.button
       layout
+      aria-haspopup="dialog"
       initial={{ opacity: 0, y: 30, scale: 0.85 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ delay: (index % 8) * 0.04, duration: 0.4, ease: [0.34, 1.56, 0.64, 1] }}
       whileHover={{ y: -6, scale: 1.04, rotate: -1 }}
       onClick={onClick}
-      className="pixel-border bg-card p-4 text-left relative overflow-hidden group"
+      className="lv-inspect pixel-border bg-card p-4 text-left relative overflow-hidden group"
       style={{ borderColor: "oklch(0 0 0 / 0.6)" }}
     >
       <div
@@ -397,19 +399,6 @@ export function HallOfKnowledge() {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<Certificate | null>(null);
 
-  const certificate = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = certificate.current;
-    if (!dialog || !active) return;
-    dialog.showModal();
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      dialog.close();
-      document.body.style.overflow = overflow;
-    };
-  }, [active]);
-
   const filtered = useMemo(() => {
     return CERTIFICATES.filter((c) => {
       const matchFilter =
@@ -519,119 +508,63 @@ export function HallOfKnowledge() {
         )}
       </div>
 
-      {/* Modal */}
-      <AnimatePresence>
-        {active && (
-          <dialog
-            ref={certificate}
-            onCancel={() => setActive(null)}
-            aria-label={active.title}
-            className="m-auto w-[calc(100%-2rem)] max-w-2xl bg-transparent text-foreground backdrop:bg-background/85 backdrop:backdrop-blur"
-            onClick={() => setActive(null)}
-          >
+      {active && (
+        <Preview
+          kind="Certificate"
+          title={active.title}
+          count={filtered.length}
+          index={filtered.indexOf(active)}
+          moveTo={(i) => setActive(filtered[i])}
+          close={() => setActive(null)}
+        >
+          {active.previewImage ? (
+            <ZoomPicture src={active.previewImage} alt={active.title} />
+          ) : (
             <motion.div
-              initial={{ scale: 0.5, opacity: 0, rotateX: -30 }}
-              animate={{ scale: 1, opacity: 1, rotateX: 0 }}
-              exit={{ scale: 0.5, opacity: 0, rotateX: 30 }}
-              transition={{ type: "spring", stiffness: 260, damping: 22 }}
-              onClick={(e) => e.stopPropagation()}
-              className="pixel-border bg-card max-w-2xl w-full p-6 relative overflow-hidden max-h-[90vh] overflow-y-auto"
-              style={{ boxShadow: levelGlow[active.achievementLevel] }}
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 3, repeat: Infinity }}
+              className="text-6xl text-center mb-4"
+              style={{ filter: `drop-shadow(0 0 20px ${levelColor[active.achievementLevel]})` }}
             >
-              {/* unlock burst */}
-              {[...Array(12)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  className="absolute w-1.5 h-1.5 left-1/2 top-1/2"
-                  style={{ background: levelColor[active.achievementLevel] }}
-                  initial={{ x: 0, y: 0, opacity: 1 }}
-                  animate={{
-                    x: Math.cos((i / 12) * Math.PI * 2) * 200,
-                    y: Math.sin((i / 12) * Math.PI * 2) * 200,
-                    opacity: 0,
-                  }}
-                  transition={{ duration: 1, ease: "easeOut" }}
-                />
-              ))}
-              <div className="flex items-start justify-between mb-4 relative">
-                <div className="font-pixel text-[9px] text-accent tracking-widest animate-blink">
-                  ▸ CERTIFICATE UNLOCKED ◂
-                </div>
-                <button
-                  aria-label="Close certificate"
-                  onClick={() => setActive(null)}
-                  className="font-pixel text-xs text-muted-foreground hover:text-destructive"
-                >
-                  ✕
-                </button>
-              </div>
-              {active.previewImage ? (
-                <motion.div
-                  initial={{ scale: 0.7, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.15, type: "spring", stiffness: 200, damping: 18 }}
-                  className="pixel-border mb-4 overflow-hidden bg-white"
-                  style={{ boxShadow: levelGlow[active.achievementLevel] }}
-                >
-                  <img
-                    src={active.previewImage}
-                    alt={active.title}
-                    loading="lazy"
-                    className="w-full h-auto block"
-                    style={{ imageRendering: "auto" }}
-                  />
-                </motion.div>
-              ) : (
-                <motion.div
-                  animate={{ y: [0, -8, 0] }}
-                  transition={{ duration: 3, repeat: Infinity }}
-                  className="text-6xl text-center mb-4"
-                  style={{ filter: `drop-shadow(0 0 20px ${levelColor[active.achievementLevel]})` }}
-                >
-                  {active.type === "Winner" ? "🏆" : active.type === "Finalist" ? "🥇" : "📜"}
-                </motion.div>
-              )}
-              <h3 className="font-pixel text-base text-primary mb-2 text-center">{active.title}</h3>
-              <p className="font-display text-lg text-center text-foreground/90">
-                {active.organization}
-              </p>
-              {active.date && (
-                <p className="font-pixel text-[9px] text-center text-accent mt-2">{active.date}</p>
-              )}
-              <div className="grid grid-cols-2 gap-2 mt-5">
-                <div className="pixel-border bg-muted p-3 text-center">
-                  <div className="font-pixel text-[8px] text-muted-foreground mb-1">CATEGORY</div>
-                  <div className="font-pixel text-[10px] text-primary">{active.category}</div>
-                </div>
-                <div className="pixel-border bg-muted p-3 text-center">
-                  <div className="font-pixel text-[8px] text-muted-foreground mb-1">RARITY</div>
-                  <div
-                    className="font-pixel text-[10px] uppercase"
-                    style={{ color: levelColor[active.achievementLevel] }}
-                  >
-                    {active.achievementLevel}
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-3 mt-5">
-                <button onClick={() => setActive(null)} className="pixel-btn flex-1 text-center">
-                  CLOSE
-                </button>
-                {active.pdfLink && (
-                  <a
-                    href={active.pdfLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="pixel-btn pixel-btn-purple flex-1 text-center"
-                  >
-                    VIEW PDF ↗
-                  </a>
-                )}
-              </div>
+              {active.type === "Winner" ? "🏆" : active.type === "Finalist" ? "🥇" : "📜"}
             </motion.div>
-          </dialog>
-        )}
-      </AnimatePresence>
+          )}
+          <h3 className="font-pixel text-base text-primary mb-2 text-center">{active.title}</h3>
+          <p className="font-display text-lg text-center text-foreground/90">
+            {active.organization}
+          </p>
+          {active.date && (
+            <p className="font-pixel text-[9px] text-center text-accent mt-2">{active.date}</p>
+          )}
+          <div className="grid grid-cols-2 gap-2 mt-5">
+            <div className="pixel-border bg-muted p-3 text-center">
+              <div className="font-pixel text-[8px] text-muted-foreground mb-1">CATEGORY</div>
+              <div className="font-pixel text-[10px] text-primary">{active.category}</div>
+            </div>
+            <div className="pixel-border bg-muted p-3 text-center">
+              <div className="font-pixel text-[8px] text-muted-foreground mb-1">RARITY</div>
+              <div
+                className="font-pixel text-[10px] uppercase"
+                style={{ color: levelColor[active.achievementLevel] }}
+              >
+                {active.achievementLevel}
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-3 mt-5">
+            {active.pdfLink && (
+              <a
+                href={active.pdfLink}
+                target="_blank"
+                rel="noreferrer"
+                className="pixel-btn pixel-btn-purple flex-1 text-center"
+              >
+                VIEW PDF ↗
+              </a>
+            )}
+          </div>
+        </Preview>
+      )}
     </section>
   );
 }

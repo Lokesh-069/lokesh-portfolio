@@ -79,7 +79,7 @@ export function Intro({ onStart, onSkipGame }: { onStart: () => void; onSkipGame
               transition={{ delay: 1.4 }}
               className="mt-10 flex flex-col items-center gap-3"
             >
-              <button onClick={onStart} className="pixel-btn animate-blink">
+              <button onClick={onStart} className="pixel-btn lv-start">
                 ▶ PRESS START
               </button>
               <button

@@ -9,7 +9,7 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
   const [entities, setEntities] = useState<Entity[]>([]);
   const [score, setScore] = useState(0);
   const [time, setTime] = useState(30);
-  const [hit, setHit] = useState(false);
+  const [pickup, setPickup] = useState<Entity | null>(null);
   const keys = useRef<Set<string>>(new Set());
 
   // spawn
@@ -69,22 +69,27 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
         if (keys.current.has("d") || keys.current.has("arrowright")) x++;
         x = Math.max(0, Math.min(W - 1, x));
         y = Math.max(0, Math.min(H - 1, y));
-        return { x, y };
+        return x === p.x && y === p.y ? p : { x, y };
       });
     }, 120);
     return () => clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (!pickup) return;
+    const id = window.setTimeout(() => setPickup(null), 650);
+    return () => clearTimeout(id);
+  }, [pickup]);
 
   // A key that stays down at the edge should not register additional hits.
   useEffect(() => {
     const found = entities.find((e) => e.x === player.x && e.y === player.y);
     if (!found) return;
     setEntities((prev) => prev.filter((e) => e !== found));
+    setPickup(found);
     if (found.type === "cube") setScore((v) => v + 1);
     else {
       setTime((v) => Math.max(0, v - 2));
-      setHit(true);
-      setTimeout(() => setHit(false), 200);
     }
   }, [player, entities]);
   useEffect(() => {
@@ -101,7 +106,10 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
     <div className="arcade fixed inset-0 z-50 flex flex-col items-center justify-center bg-background starfield">
       <div className="mb-4 flex w-full max-w-3xl items-center justify-between px-4">
         <div className="font-pixel text-xs text-foreground text-shadow-block">
-          ENERGY: <span className="text-accent">{score}</span>
+          ENERGY:{" "}
+          <span key={score} className="lv-score text-accent">
+            {score}/12
+          </span>
         </div>
         <div className="font-pixel text-xs text-foreground text-shadow-block">
           TIME: <span className="text-primary">{time}s</span>
@@ -116,7 +124,7 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
       </div>
 
       <div
-        className={`relative pixel-border bg-night-2 ${hit ? "animate-pulse" : ""}`}
+        className={`relative pixel-border bg-night-2 ${pickup?.type === "obstacle" ? "lv-hit" : ""}`}
         style={{
           width: "min(95vw,6100%,81dvh)",
           aspectRatio: "16/10",
@@ -126,11 +134,25 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
             "repeating-linear-gradient(0deg, oklch(0.18 0.06 270), oklch(0.18 0.06 270) 97%, oklch(0.22 0.06 270) 100%), repeating-linear-gradient(90deg, oklch(0.18 0.06 270), oklch(0.18 0.06 270) 97%, oklch(0.22 0.06 270) 100%)",
         }}
       >
-        {entities.map((e, i) => (
-          <div
-            key={i}
-            className={`absolute ${e.type === "cube" ? "shadow-glow" : ""}`}
+        {pickup && (
+          <span
+            key={pickup.x + W * pickup.y}
+            className="lv-pickup font-pixel"
             style={{
+              left: (pickup.x + 0.5) * 6.25 + "%",
+              top: (pickup.y + 0.5) * 10 + "%",
+              color: pickup.type === "cube" ? "var(--cyan-glow)" : "var(--destructive)",
+            }}
+          >
+            {pickup.type === "cube" ? "+1" : "−2s"}
+          </span>
+        )}
+        {entities.map((e) => (
+          <div
+            key={e.x + e.y * W}
+            className={`absolute ${e.type === "cube" ? "lv-energy" : "lv-hazard"}`}
+            style={{
+              animationDelay: -((e.x + e.y) % 5) * 0.3 + "s",
               left: e.x * 6.25 + 0.625 + "%",
               top: e.y * 10 + 1 + "%",
               width: "5%",
@@ -145,7 +167,7 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
           />
         ))}
         <div
-          className="absolute transition-all duration-100"
+          className="absolute transition-[left,top] duration-100"
           style={{
             left: player.x * 6.25 + 0.625 + "%",
             top: player.y * 10 + 1 + "%",
