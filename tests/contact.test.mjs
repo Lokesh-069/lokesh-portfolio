@@ -35,7 +35,8 @@ test("The recipient stays fixed and replies go to the validated visitor", () => 
   const params = templateParams(
     schema.parse({ ...visitor, name: "  Ada Example  ", to_email: "other@example.org" }),
   );
-  assert.equal(params.to_email, "lokeshhazraiem28@gmail.com");
+  assert.equal(inbox, "lokeshhazraiem28@gmail.com");
+  assert.equal("to_email" in params, false);
   assert.equal(params.from_name, visitor.name);
   assert.equal(params.reply_to, visitor.email);
   assert.equal(params.from_email, visitor.email);

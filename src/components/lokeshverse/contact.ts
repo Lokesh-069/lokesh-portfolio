@@ -2,12 +2,12 @@ import { z } from "zod";
 
 export const inbox = "lokeshhazraiem28@gmail.com";
 
-// Browser identifiers from LokeshVerse's original public EmailJS form.
+// Public browser identifiers for the dedicated LokeshVerse contact template.
 // Deployments can override the full set. Never put a private key here.
 const portfolio = {
-  service: "service_x4xisop",
-  template: "template_u5g1vrl",
-  publicKey: "k9tFQ8DrkAR_i0-ZY",
+  service: "service_1je0ysm",
+  template: "template_25grmg2",
+  publicKey: "1M9ZQSrvwbfDqVHXq",
 };
 export function emailConfig(env: Partial<Record<string, string>> = {}) {
   const values = [
@@ -34,7 +34,7 @@ export const schema = z.object({
 
 export type Contact = z.infer<typeof schema>;
 export function templateParams({ name, email, subject, message }: Contact) {
-  return { from_name: name, from_email: email, subject, message, to_email: inbox, reply_to: email };
+  return { from_name: name, from_email: email, subject, message, reply_to: email };
 }
 
 export function draftBody({ name, email, message }: Contact) {
