@@ -2,87 +2,102 @@ import { github, linkedin } from "../lab/work";
 import { AmbientParticles } from "./MinecraftFX";
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { z } from "zod";
 import emailjs from "@emailjs/browser";
 import { toast } from "sonner";
 import { Loader2, Send, Mail, User, MessageSquare, Tag } from "lucide-react";
+import {
+  type Contact,
+  schema,
+  emailConfig,
+  inbox,
+  templateParams,
+  mailLink,
+  gmailLink,
+  draftBody,
+} from "./contact";
 
-const schema = z.object({
-  name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
-  email: z.string().trim().email("Please enter a valid email").max(255),
-  subject: z.string().trim().min(2, "Subject is required").max(200),
-  message: z.string().trim().min(10, "Message must be at least 10 characters").max(5000),
-});
-
-type FormData = z.infer<typeof schema>;
-type Errors = Partial<Record<keyof FormData, string>>;
-
-const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID as string;
-const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID as string;
-const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY as string;
+type Errors = Partial<Record<keyof Contact, string>>;
+const config = emailConfig(import.meta.env);
+const empty: Contact = { name: "", email: "", subject: "", message: "" };
 
 export function ContactSection() {
-  const [form, setForm] = useState<FormData>({ name: "", email: "", subject: "", message: "" });
+  const [form, setForm] = useState<Contact>(empty);
   const [errors, setErrors] = useState<Errors>({});
-  const [loading, setLoading] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "sent" | "failed" | "unconfirmed" | "manual" | "busy"
+  >("idle");
+  const pending = useRef(false);
+  const loading = status === "sending";
+  const fallback = ["failed", "unconfirmed", "manual", "busy"].includes(status);
 
-  const update = (key: keyof FormData, value: string) => {
+  const update = (key: keyof Contact, value: string) => {
     setForm((f) => ({ ...f, [key]: value }));
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+    if (status !== "idle") setStatus("idle");
   };
 
-  const onSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (pending.current) return;
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       const fieldErrors: Errors = {};
-      parsed.error.issues.forEach((i) => {
-        fieldErrors[i.path[0] as keyof FormData] = i.message;
-      });
+      for (const issue of parsed.error.issues) {
+        fieldErrors[issue.path[0] as keyof Contact] ??= issue.message;
+      }
       setErrors(fieldErrors);
-      toast.error("Please fix the errors in the form");
+      setStatus("idle");
+      e.currentTarget
+        .querySelector<HTMLElement>("#contact-" + Object.keys(fieldErrors)[0])
+        ?.focus();
       return;
     }
-
-    if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
-      window.location.href =
-        "mailto:lokeshhazraiem28@gmail.com?subject=" +
-        encodeURIComponent(parsed.data.subject) +
-        "&body=" +
-        encodeURIComponent(
-          parsed.data.message + "\n\n" + parsed.data.name + " · " + parsed.data.email,
-        );
-      toast.info("Send the draft in your email app, or use the address below.");
+    if (!config) {
+      setStatus("manual");
       return;
     }
-    setLoading(true);
+    pending.current = true;
+    setStatus("sending");
+    let timer: number | undefined;
     try {
-      await emailjs.send(
-        SERVICE_ID,
-        TEMPLATE_ID,
-        {
-          from_name: parsed.data.name,
-          from_email: parsed.data.email,
-          subject: parsed.data.subject,
-          message: parsed.data.message,
-          to_email: "lokeshhazraiem28@gmail.com",
-          reply_to: parsed.data.email,
-        },
-        { publicKey: PUBLIC_KEY },
-      );
-      toast.success("Message sent! Lokesh will reply soon ✨");
-      setForm({ name: "", email: "", subject: "", message: "" });
+      // A timeout leaves delivery uncertain. Never retry automatically.
+      const response = await Promise.race([
+        emailjs.send(config.service, config.template, templateParams(parsed.data), {
+          publicKey: config.publicKey,
+        }),
+        new Promise<null>((resolve) => {
+          timer = window.setTimeout(() => resolve(null), 15000);
+        }),
+      ]);
+      if (response?.status !== 200 || response.text.trim() !== "OK") {
+        setStatus("unconfirmed");
+        return;
+      }
+      setForm(empty);
+      setStatus("sent");
     } catch (err) {
-      console.error(err);
-      toast.error("Failed to send. Please try again or email directly.");
+      const code = (err as { status?: number })?.status;
+      setStatus(code === 429 ? "busy" : code ? "failed" : "unconfirmed");
     } finally {
-      setLoading(false);
+      window.clearTimeout(timer);
+      pending.current = false;
     }
   };
 
-  const fieldClass = (key: keyof FormData) =>
-    `w-full bg-white/5 backdrop-blur-md border ${
+  const fieldProps = (key: keyof Contact) => ({
+    id: "contact-" + key,
+    name: key,
+    required: true,
+    "aria-invalid": Boolean(errors[key]),
+    "aria-describedby": errors[key] ? "error-" + key : undefined,
+    disabled: loading,
+    value: form[key],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      update(key, e.target.value),
+  });
+
+  const fieldClass = (key: keyof Contact) =>
+    `w-full scroll-mt-36 bg-white/5 backdrop-blur-md border ${
       errors[key] ? "border-destructive/60" : "border-white/15"
     } rounded-xl px-4 py-3 pl-11 font-display text-lg text-foreground placeholder:text-muted-foreground/60 outline-none transition-all focus:border-primary/60 focus:bg-white/10 focus:shadow-glow`;
 
@@ -104,7 +119,7 @@ export function ContactSection() {
           <p className="font-display text-base md:text-lg text-muted-foreground mt-3">
             Get in touch about AI/ML internships, research or a project you saw here.
           </p>
-          <div className="mt-3 flex justify-center gap-6 text-xl text-primary">
+          <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xl text-primary">
             <a href={linkedin}>LinkedIn ↗</a>
             <a href={github}>GitHub ↗</a>
             <button
@@ -112,10 +127,10 @@ export function ContactSection() {
               className="cursor-pointer"
               onClick={async () => {
                 try {
-                  await navigator.clipboard.writeText("lokeshhazraiem28@gmail.com");
+                  await navigator.clipboard.writeText(inbox);
                   toast.success("Email address copied");
                 } catch {
-                  toast.info("Email Lokesh at lokeshhazraiem28@gmail.com");
+                  toast.info("Email Lokesh at " + inbox);
                 }
               }}
             >
@@ -125,7 +140,8 @@ export function ContactSection() {
         </div>
 
         <motion.form
-          ref={formRef}
+          noValidate
+          aria-busy={loading}
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -142,18 +158,17 @@ export function ContactSection() {
               <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="text"
-                id="contact-name"
-                value={form.name}
-                onChange={(e) => update("name", e.target.value)}
+                {...fieldProps("name")}
                 className={fieldClass("name")}
                 autoComplete="name"
                 placeholder="Your name"
                 maxLength={100}
-                disabled={loading}
               />
             </div>
             {errors.name && (
-              <p className="mt-1 text-xs text-destructive font-display">{errors.name}</p>
+              <p id="error-name" role="alert" className="mt-1 text-lg text-red-300 font-display">
+                {errors.name}
+              </p>
             )}
           </div>
 
@@ -169,18 +184,17 @@ export function ContactSection() {
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="email"
-                id="contact-email"
+                {...fieldProps("email")}
                 autoComplete="email"
-                value={form.email}
-                onChange={(e) => update("email", e.target.value)}
                 className={fieldClass("email")}
                 placeholder="you@domain.com"
                 maxLength={255}
-                disabled={loading}
               />
             </div>
             {errors.email && (
-              <p className="mt-1 text-xs text-destructive font-display">{errors.email}</p>
+              <p id="error-email" role="alert" className="mt-1 text-lg text-red-300 font-display">
+                {errors.email}
+              </p>
             )}
           </div>
 
@@ -196,17 +210,16 @@ export function ContactSection() {
               <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="text"
-                id="contact-subject"
-                value={form.subject}
-                onChange={(e) => update("subject", e.target.value)}
+                {...fieldProps("subject")}
                 className={fieldClass("subject")}
                 placeholder="Let's build something epic"
                 maxLength={200}
-                disabled={loading}
               />
             </div>
             {errors.subject && (
-              <p className="mt-1 text-xs text-destructive font-display">{errors.subject}</p>
+              <p id="error-subject" role="alert" className="mt-1 text-lg text-red-300 font-display">
+                {errors.subject}
+              </p>
             )}
           </div>
 
@@ -221,17 +234,16 @@ export function ContactSection() {
             <div className="relative">
               <MessageSquare className="absolute left-3 top-4 w-4 h-4 text-muted-foreground" />
               <textarea
-                id="contact-message"
-                value={form.message}
-                onChange={(e) => update("message", e.target.value)}
+                {...fieldProps("message")}
                 className={`${fieldClass("message")} min-h-[150px] resize-y pt-3`}
                 placeholder="Hey Lokesh, I'd love to..."
                 maxLength={5000}
-                disabled={loading}
               />
             </div>
             {errors.message && (
-              <p className="mt-1 text-xs text-destructive font-display">{errors.message}</p>
+              <p id="error-message" role="alert" className="mt-1 text-lg text-red-300 font-display">
+                {errors.message}
+              </p>
             )}
           </div>
 
@@ -252,16 +264,65 @@ export function ContactSection() {
               ) : (
                 <>
                   <Send className="w-4 h-4" />
-                  {SERVICE_ID && TEMPLATE_ID && PUBLIC_KEY ? "Send message" : "Open email app"}
+                  {config ? "Send message" : "Prepare email"}
                 </>
               )}
             </span>
           </motion.button>
 
-          <div className="font-pixel text-[9px] text-muted-foreground text-center pt-1">
-            Or email directly:{" "}
-            <a href="mailto:lokeshhazraiem28@gmail.com" className="text-primary hover:underline">
-              lokeshhazraiem28@gmail.com
+          <div
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="font-display text-xl text-center leading-snug empty:hidden"
+          >
+            {status === "sent" && (
+              <p className="text-accent">✓ Message sent. Thanks for getting in touch!</p>
+            )}
+            {status === "busy" && <p>Please wait a moment before trying again.</p>}
+            {status === "failed" && (
+              <p>
+                Message couldn’t be sent. Open the draft below and press Send in your email app.
+              </p>
+            )}
+            {status === "unconfirmed" && (
+              <p>We couldn’t confirm delivery. Your draft is still here.</p>
+            )}
+            {status === "manual" && <p>Open your email app and press Send to finish.</p>}
+          </div>
+          {fallback && (
+            <div className="flex flex-wrap gap-x-6 gap-y-2 justify-center font-display text-xl text-primary">
+              <a
+                href={gmailLink(form)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
+                Open Gmail ↗
+              </a>
+              <a href={mailLink(form)} className="underline">
+                Open email app ↗
+              </a>
+              <button
+                type="button"
+                className="underline"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(form.subject + "\n\n" + draftBody(form));
+                    toast.success("Draft copied");
+                  } catch {
+                    toast.info("Select and copy the text in the form.");
+                  }
+                }}
+              >
+                Copy draft
+              </button>
+            </div>
+          )}
+          <div className="font-display text-lg text-muted-foreground text-center pt-1">
+            Email me directly at{" "}
+            <a href={"mailto:" + inbox} className="text-primary hover:underline">
+              {inbox}
             </a>
           </div>
         </motion.form>
