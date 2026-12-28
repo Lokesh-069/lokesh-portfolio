@@ -1,3 +1,5 @@
+import { MotionConfig } from "framer-motion";
+import { InteractionEffects } from "../components/lokeshverse/InteractionEffects";
 import { description, site, github, linkedin } from "../components/lab/work";
 const title = "Lokesh Hazra | Machine Learning & Robotics · LokeshVerse";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -139,7 +141,10 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <MotionConfig reducedMotion="user">
+        <InteractionEffects />
+        <Outlet />
+      </MotionConfig>
     </QueryClientProvider>
   );
 }

@@ -1,5 +1,6 @@
+import { Preview, ProjectStage } from "./Preview";
 import { motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { WorldBackdrop } from "./WorldBackdrop";
 import { notes, linkedin, resume } from "../lab/work";
 import { projects, skillLinks } from "../lab/catalog";
@@ -106,12 +107,18 @@ function Block({
 
 function SectionHeader({ tag, title }: { tag: string; title: string }) {
   return (
-    <div className="mb-12 text-center">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.28 }}
+      className="mb-12 text-center"
+    >
       <div className="font-pixel text-[10px] text-primary tracking-widest mb-3">▸ {tag} ◂</div>
       <h2 className="font-pixel text-2xl md:text-4xl text-shadow-block bg-gradient-to-b from-foreground to-primary bg-clip-text text-transparent">
         {title}
       </h2>
-    </div>
+    </motion.div>
   );
 }
 
@@ -120,7 +127,7 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
   const [skill, setSkill] = useState("");
   const [category, setCategory] = useState("All");
   const [current, setCurrent] = useState("home");
-  const inspector = useRef<HTMLDialogElement>(null);
+  const visibleProjects = projects.filter((p) => category === "All" || category === p.group);
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -147,8 +154,7 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
         if (!document.querySelector("dialog[open]:not([aria-label='Quick travel'])"))
           setTravel((v) => !v);
       }
-      if (e.key === "Escape") {
-        setSelected(null);
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
         setChat(false);
         setTravel(false);
       }
@@ -161,18 +167,7 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
     };
   }, []);
   const [selected, setSelected] = useState<number | null>(null);
-  const detail = selected === null ? null : projects[selected];
-  useEffect(() => {
-    const el = inspector.current;
-    if (!el || !detail) return;
-    el.showModal();
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      el.close();
-      document.body.style.overflow = overflow;
-    };
-  }, [detail]);
+  const detail = selected === null ? null : visibleProjects[selected];
   const [chat, setChat] = useState(false);
   const [chatLog, setChatLog] = useState<{ from: "user" | "npc"; text: string; link?: string }[]>([
     {
@@ -435,40 +430,37 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
               </button>
             ))}
           </div>
-          <div className="grid gap-6 md:grid-cols-2">
-            {projects.map(
-              (p, i) =>
-                (category === "All" || category === p.group) && (
-                  <Block key={p.name} delay={(i % 2) * 0.08}>
-                    <button
-                      aria-haspopup="dialog"
-                      onClick={() => setSelected(i)}
-                      className="pixel-border bg-card p-6 text-left w-full h-full hover:scale-[1.02] transition-transform cursor-pointer flex flex-col"
-                      style={{ borderLeftColor: p.color, borderLeftWidth: 8 }}
-                    >
-                      <div className="flex w-full gap-2 items-start justify-between mb-3">
-                        <div className="text-5xl animate-float-block">{p.icon}</div>
-                        <div className="font-pixel text-[10px] text-muted-foreground">
-                          {p.structure}
-                        </div>
-                      </div>
-                      <h3 className="font-pixel text-sm sm:text-lg mb-2 text-primary">{p.name}</h3>
-                      <div className="text-xl text-accent mb-1">{p.result}</div>
-                      <p className="font-display text-lg text-foreground/90 leading-snug">
-                        {p.description}
-                      </p>
-                      <div className="pt-4 mt-auto font-pixel text-[10px] text-accent">
-                        ▸ INSPECT{" "}
-                        {p.name === "RoboPulse"
-                          ? "+ SENSOR REPLAY"
-                          : p.group === "Research"
-                            ? "+ RESEARCH"
-                            : ""}
-                      </div>
-                    </button>
-                  </Block>
-                ),
-            )}
+          <div key={category} className="grid gap-6 md:grid-cols-2">
+            {visibleProjects.map((p, i) => (
+              <Block key={p.name} delay={(i % 2) * 0.08}>
+                <button
+                  aria-haspopup="dialog"
+                  onClick={() => setSelected(i)}
+                  className="lv-inspect pixel-border bg-card p-6 text-left w-full h-full cursor-pointer flex flex-col"
+                  style={{ borderLeftColor: p.color, borderLeftWidth: 8 }}
+                >
+                  <div className="flex w-full gap-2 items-start justify-between mb-3">
+                    <div className="text-5xl animate-float-block">{p.icon}</div>
+                    <div className="font-pixel text-[10px] text-muted-foreground">
+                      {p.structure}
+                    </div>
+                  </div>
+                  <h3 className="font-pixel text-sm sm:text-lg mb-2 text-primary">{p.name}</h3>
+                  <div className="text-xl text-accent mb-1">{p.result}</div>
+                  <p className="font-display text-lg text-foreground/90 leading-snug">
+                    {p.description}
+                  </p>
+                  <div className="pt-4 mt-auto font-pixel text-[10px] text-accent">
+                    ▸ INSPECT{" "}
+                    {p.name === "RoboPulse"
+                      ? "+ SENSOR REPLAY"
+                      : p.group === "Research"
+                        ? "+ RESEARCH"
+                        : ""}
+                  </div>
+                </button>
+              </Block>
+            ))}
           </div>
           <div className="mt-6 text-center text-primary text-lg">
             <a href="#research">AiSOME results ↓</a> ·{" "}
@@ -567,7 +559,11 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
                   ))}
                 </div>
                 {items.some((s) => s.name === skill) && (
-                  <div className="text-center mt-4 pixel-border bg-muted p-3" aria-live="polite">
+                  <div
+                    key={skill}
+                    className="lv-reveal text-center mt-4 pixel-border bg-muted p-3"
+                    aria-live="polite"
+                  >
                     {skill} ·{" "}
                     {skillLinks(skill).map((c) => (
                       <a key={c.name} href={c.url ?? c.github} className="mx-2 text-primary">
@@ -588,12 +584,7 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
         <div className="mx-auto max-w-3xl">
           <SectionHeader tag="LOCATION 05" title="📄 Enchanted Scroll" />
           <Block>
-            <div
-              className="pixel-border bg-card p-8 text-center relative overflow-hidden"
-              style={{
-                boxShadow: "0 0 40px var(--gold, #c9a84c)55, inset 0 0 30px var(--gold, #c9a84c)22",
-              }}
-            >
+            <div className="lv-scroll pixel-border bg-card p-8 text-center relative overflow-hidden">
               {/* sparkles */}
               {[...Array(8)].map((_, i) => (
                 <motion.div
@@ -616,7 +607,7 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
               >
                 📜
               </motion.div>
-              <div className="font-pixel text-[10px] text-accent tracking-widest mb-2 animate-blink">
+              <div className="font-pixel text-[10px] text-accent tracking-widest mb-2">
                 ▸ LEGENDARY ITEM ◂
               </div>
               <h3 className="font-pixel text-xl md:text-2xl text-primary mb-3">Lokesh's Resume</h3>
@@ -669,94 +660,79 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
       </footer>
 
       {/* PROJECT MODAL */}
-      {selected !== null && (
-        <dialog
-          ref={inspector}
-          aria-labelledby="project-title"
-          className="m-auto bg-transparent text-foreground w-[calc(100%-2rem)] max-w-lg backdrop:bg-background/80 backdrop:backdrop-blur"
-          onCancel={() => setSelected(null)}
-          onClick={() => setSelected(null)}
+      {selected !== null && detail && (
+        <Preview
+          title={detail.name}
+          kind="Project"
+          index={selected}
+          count={visibleProjects.length}
+          moveTo={setSelected}
+          close={() => setSelected(null)}
         >
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="pixel-border bg-card max-w-lg max-h-[90dvh] overflow-auto w-full p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between mb-4">
-              <div className="text-6xl">{projects[selected].icon}</div>
-              <button
-                onClick={() => setSelected(null)}
-                className="font-pixel text-xs text-muted-foreground hover:text-destructive"
+          <ProjectStage icon={detail.icon} color={detail.color} />
+          <div className="font-pixel text-[10px] text-accent mb-1">{detail.structure}</div>
+          <h3 id="project-title" className="font-pixel text-sm sm:text-xl text-primary mb-3">
+            {detail.name}
+          </h3>
+          <p className="text-xl text-accent mb-2">{detail.result}</p>
+          <p className="font-display text-lg mb-4">{detail.description}</p>
+          <div className="mb-4">
+            <div className="font-pixel text-[10px] text-foreground mb-2">▸ TECH STACK</div>
+            <div className="lv-tags flex flex-wrap gap-2">
+              {detail.tech.map((t) => (
+                <span key={t} className="pixel-border bg-muted px-2 py-1 font-pixel text-[9px]">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+          {detail.url && (
+            <a className="block pixel-btn text-center mb-3" href={detail.url}>
+              {detail.url === "/projects/robopulse"
+                ? "Case study + sensor replay"
+                : detail.group === "Research"
+                  ? "Research + paper status"
+                  : "Read case study"}{" "}
+              →
+            </a>
+          )}
+          {detail.github && (
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={detail.github}
+                target="_blank"
+                rel="noreferrer"
+                className="pixel-btn flex-1 text-center"
               >
-                ✕ CLOSE
-              </button>
-            </div>
-            <div className="font-pixel text-[10px] text-accent mb-1">
-              {projects[selected].structure}
-            </div>
-            <h3 id="project-title" className="font-pixel text-sm sm:text-xl text-primary mb-3">
-              {projects[selected].name}
-            </h3>
-            <p className="text-xl text-accent mb-2">{projects[selected].result}</p>
-            <p className="font-display text-lg mb-4">{projects[selected].description}</p>
-            <div className="mb-4">
-              <div className="font-pixel text-[10px] text-secondary mb-2">▸ TECH STACK</div>
-              <div className="flex flex-wrap gap-2">
-                {projects[selected].tech.map((t) => (
-                  <span key={t} className="pixel-border bg-muted px-2 py-1 font-pixel text-[9px]">
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-            {detail?.url && (
-              <a className="block pixel-btn text-center mb-3" href={detail.url}>
-                {detail.url === "/projects/robopulse"
-                  ? "Case study + sensor replay"
-                  : detail.group === "Research"
-                    ? "Research + paper status"
-                    : "Read case study"}{" "}
-                →
+                GitHub ↗
               </a>
-            )}
-            {projects[selected].github && (
-              <div className="flex flex-wrap gap-3">
+              {detail.live && (
                 <a
-                  href={projects[selected].github}
+                  href={detail.live}
                   target="_blank"
                   rel="noreferrer"
-                  className="pixel-btn flex-1 text-center"
+                  className="pixel-btn pixel-btn-purple flex-1 text-center"
                 >
-                  GitHub ↗
+                  Live ↗
                 </a>
-                {projects[selected].live && (
-                  <a
-                    href={projects[selected].live}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="pixel-btn pixel-btn-purple flex-1 text-center"
-                  >
-                    Live ↗
-                  </a>
-                )}
-              </div>
-            )}
-          </motion.div>
-        </dialog>
+              )}
+            </div>
+          )}
+        </Preview>
       )}
 
       {/* AI Villager */}
       <button
         onClick={() => setChat((c) => !c)}
         className="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 z-40 pixel-border bg-card p-2 sm:p-3 hover:scale-110 transition-transform"
+        aria-expanded={chat}
         title="Chat with villager"
       >
         <div className="text-3xl">🧙</div>
       </button>
       {chat && (
         <div
-          className="fixed bottom-24 right-4 sm:right-6 z-40 pixel-border bg-card w-80 max-w-[calc(100vw-2rem)] flex flex-col"
+          className="lv-chat fixed bottom-24 right-4 sm:right-6 z-40 pixel-border bg-card w-80 max-w-[calc(100vw-2rem)] flex flex-col"
           style={{ height: "min(420px, 75dvh)" }}
         >
           <div className="font-pixel text-[10px] bg-secondary text-secondary-foreground p-3 flex justify-between">
@@ -767,6 +743,7 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
             <small>Questions go to an AI service. Keep personal details out.</small>
           )}
           <div
+            role="log"
             className="flex-1 overflow-y-auto p-3 space-y-2 text-lg"
             ref={(el) => {
               if (el) el.scrollTop = el.scrollHeight;

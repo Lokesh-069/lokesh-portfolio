@@ -39,7 +39,7 @@ export function StanceExamples() {
           </button>
         ))}
       </div>
-      <div aria-live="polite">
+      <div aria-live="polite" key={example.lang} className="lv-reveal">
         <blockquote
           className="border-l-4 pl-3 border-primary mb-3 font-sans text-base leading-relaxed"
           lang={example.lang}

@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Preview, ZoomPicture } from "../components/lokeshverse/Preview";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { StanceExamples } from "../components/lab/StanceExamples";
 import { Island } from "../components/lab/Island";
@@ -27,7 +29,26 @@ export const Route = createFileRoute("/$category/$slug")({
   },
   component: Page,
 });
+const results = [
+  {
+    src: "/overview.png",
+    alt: "RoboPulse dashboard with a 3D arm, class scores and sensor traces",
+  },
+  { src: "/performance.png", alt: "Model comparison and confusion matrix" },
+];
 function Page() {
+  const [imageIndex, setImageIndex] = useState<number | null>(null);
+  const figure = (i: number) => (
+    <button
+      type="button"
+      className="lv-figure lv-inspect"
+      aria-label={"Preview " + results[i].alt}
+      onClick={() => setImageIndex(i)}
+    >
+      <img loading={i ? "lazy" : "eager"} alt={results[i].alt} src={results[i].src} />
+      <span>＋ View image</span>
+    </button>
+  );
   const { c, note } = Route.useLoaderData();
   return (
     <main className="study">
@@ -70,14 +91,7 @@ function Page() {
                 </a>
               )}
             </div>
-            {c.slug === "robopulse" && (
-              <a href="/overview.png">
-                <img
-                  alt="RoboPulse dashboard with a 3D arm, class scores and sensor traces"
-                  src="/overview.png"
-                />
-              </a>
-            )}
+            {c.slug === "robopulse" && figure(0)}
             <ol className="pipe">
               {c.flow.map((t) => (
                 <li key={t}>{t}</li>
@@ -115,15 +129,7 @@ function Page() {
                     </details>
                   </>
                 )}
-                {c.slug === "robopulse" && i === 2 && (
-                  <a href="/performance.png">
-                    <img
-                      loading="lazy"
-                      alt="Model comparison and confusion matrix"
-                      src="/performance.png"
-                    />
-                  </a>
-                )}
+                {c.slug === "robopulse" && i === 2 && figure(1)}
               </section>
             ))}
             {c.slug === "safesignal" && (
@@ -145,6 +151,21 @@ function Page() {
           Explore other projects →
         </a>
       </article>
+      {imageIndex !== null && (
+        <Preview
+          kind="Image"
+          title={results[imageIndex].alt}
+          index={imageIndex}
+          count={results.length}
+          moveTo={setImageIndex}
+          close={() => setImageIndex(null)}
+        >
+          <ZoomPicture {...results[imageIndex]} />
+          <a target="_blank" rel="noreferrer" href={results[imageIndex].src}>
+            Open original ↗
+          </a>
+        </Preview>
+      )}
     </main>
   );
 }
