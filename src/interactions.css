@@ -262,37 +262,6 @@ dialog .lv-tap {
   margin: 0;
   width: 100%;
 }
-.lv-pickup {
-  pointer-events: none;
-  position: absolute;
-  z-index: 2;
-  translate: -50% -100%;
-  font-size: clamp(10px, 2vw, 16px);
-  text-shadow: 2px 2px var(--void);
-}
-.lv-score {
-  display: inline-block;
-}
-.lv-hit {
-  outline: 3px solid var(--destructive);
-}
-.lv-hazard::after {
-  content: "×";
-  display: grid;
-  place-items: center;
-  position: absolute;
-  inset: 0;
-  font: bold clamp(10px, 2vmin, 22px)/1 monospace;
-  color: var(--void);
-}
-.lv-energy::after {
-  content: "";
-  position: absolute;
-  inset: 27%;
-  border: 2px solid #fff9;
-  transform: rotate(45deg);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .lv-start {
     animation: lv-beacon 2.6s ease-in-out infinite;
@@ -391,18 +360,6 @@ dialog .lv-tap {
     transform-origin: center;
     transform-box: fill-box;
   }
-  .lv-energy {
-    animation: lv-cube 2s ease-in-out infinite;
-  }
-  .lv-hit {
-    animation: lv-shake 0.2s ease-out;
-  }
-  .lv-score {
-    animation: lv-equip 0.3s ease-out;
-  }
-  .lv-pickup {
-    animation: lv-reward 0.63s ease-out both;
-  }
   #contact :is(input, textarea) {
     transition:
       border-color 0.2s,
@@ -432,7 +389,7 @@ dialog .lv-tap {
   .lv-tap {
     display: none;
   }
-  .arcade *,
+  .pf-game *,
   .world-hud *,
   .lv-inspect,
   .pixel-btn,
@@ -554,37 +511,6 @@ dialog .lv-tap {
       0 0 26px #00e3f282;
   }
 }
-@keyframes lv-cube {
-  0%,
-  100% {
-    translate: 0 -1px;
-  }
-  50% {
-    translate: 0 2px;
-  }
-}
-@keyframes lv-shake {
-  25% {
-    translate: -3px 0;
-  }
-  75% {
-    translate: 3px 0;
-  }
-}
-@keyframes lv-reward {
-  0% {
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-    transform: translateY(-10px);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-34px);
-  }
-}
-
 @media (max-width: 365px) {
   .lv-preview-bar .lv-kind {
     display: none;

@@ -1,6 +1,6 @@
 # LokeshVerse
 
-Lokesh Hazra’s original playable voxel world. Press Start to collect energy or skip the game to visit the portfolio. The intro, Villager, Structures, Trophy Chamber and Inventory remain accessible without WebGL. Open RoboPulse under Structures for the interactive sensor demo and rotatable arm. The original WASD controls work alongside touch arrows. Ctrl/Command + K opens quick travel once inside the portfolio.
+Lokesh Hazra’s original playable voxel world. The portal island offers Play Pathfinder and Enter portfolio as soon as the page is interactive. The intro, Villager, Structures, Trophy Chamber and Inventory remain accessible without WebGL. Open RoboPulse under Structures for the interactive sensor demo and rotatable arm. Open /#pathfinder to go directly to the game. Draw walls or sand by dragging, or navigate with WASD or arrows and edit with Enter or Space. Select Robot or Crystal to relocate either endpoint. A* and Dijkstra minimize energy while BFS minimizes steps. Try Dune Pass to see why they differ. Escape exits the comparison or the game. Ctrl/Command + K opens quick travel once inside the portfolio.
 
 ## Development
 

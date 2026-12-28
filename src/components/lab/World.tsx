@@ -39,7 +39,7 @@ export default function World({ close }: { close: () => void }) {
       <div className="worldmenu">
         <span className="eyebrow">Welcome to</span>
         <h2>LokeshVerse</h2>
-        <p>Collect 12 energy cubes in 30 seconds.</p>
+        <p>Guide the robot to the golden crystal.</p>
         <button autoFocus className="action" onClick={() => play(true)}>
           ▶ Press start
         </button>

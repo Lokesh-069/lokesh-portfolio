@@ -1,4 +1,6 @@
 @import "./interactions.css";
+@import "./pathfinder.css";
+@import "./portal.css";
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -157,26 +159,17 @@
 @font-face{font-family:"Press Start 2P";src:url(/fonts/press-start-2p-latin-400-normal.woff2);font-display:swap}
 @font-face{font-family:VT323;src:url(/fonts/vt323-latin-400-normal.woff2);font-display:swap}
 :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-.world-title{font-size:min(8vw,36px)}
-@media(min-width:768px){.world-title{font-size:min(8vw,72px)}}
 /* Keep the animated blocks visible at the edges without obscuring the player's name. */
 .hero-cubes {
   mask-image: linear-gradient(to right, black, #0002 24%, #0002 76%, black);
 }
 @media(max-width:1000px){.world-hud a{padding-inline:6px}.world-hud a span:first-child{display:inline;font-size:16px}.world-hud a span+span{display:none}}
-.arrows{display:none}
 @media(max-width:767px),(pointer:coarse){
- .arrows{display:flex;gap:10px;margin-top:14px}
- .arrows button{background:var(--muted);border:2px solid var(--border);height:44px;width:50px;touch-action:manipulation}
- .arcade .font-pixel,.arcade .pixel-btn{font-size:8px}
- .arcade .pixel-btn{padding-inline:8px!important}
- .arcade p{text-align:center}
  #home h1{font-size:min(8vw,36px)}
  #achievements h2,#achievements h3,#resume h2,#contact h2,#about h2,#projects h2,#skills h2{font-size:min(5vw,24px);line-height:1.6}
  #contact form a{overflow-wrap:anywhere}
  #resume .pixel-btn{padding-inline:10px;font-size:10px}
 }
-@media(max-height:500px){.arcade p{display:none}.arcade .arrows{position:absolute;bottom:5px;left:3px;display:grid;grid-template-columns:1fr 1fr;gap:3px}.arcade .arrows button{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){.animate-blink,.animate-portal,.animate-float-block,.starfield{animation:none}}
 #skills button[aria-pressed=true]{outline:2px solid var(--primary)}
 /* Restrict all case-study styles to the extra pages. */
