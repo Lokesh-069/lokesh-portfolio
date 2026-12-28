@@ -220,3 +220,20 @@
   dialog[aria-labelledby="project-title"] .pixel-btn { font-size: 10px; padding-inline: 10px; }
   #home { padding-block: 108px 80px; }
 }
+
+.creeper[data-facing="right"] svg { transform: scaleX(-1); }
+.creeper-body { transition: scale 300ms ease-out; }
+.creeper[data-motion="idle"] .creeper-body,
+.creeper[data-motion="still"] .creeper-body { scale: .82; }
+@media (prefers-reduced-motion: no-preference) {
+  .creeper[data-motion="idle"] .creeper-body {
+    animation: creeper-idle 2.6s ease-in-out infinite;
+  }
+}
+@keyframes creeper-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@media (max-width: 600px) {
+  .creeper-burst { --burst-size: .65; }
+}
