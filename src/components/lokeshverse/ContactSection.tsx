@@ -1,3 +1,4 @@
+import { github, linkedin } from "../lab/work";
 import { AmbientParticles } from "./MinecraftFX";
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
@@ -101,8 +102,26 @@ export function ContactSection() {
             ✉️ Get In Touch
           </h2>
           <p className="font-display text-base md:text-lg text-muted-foreground mt-3">
-            Have a question about a project or an opportunity?
+            Get in touch about AI/ML internships, research or a project you saw here.
           </p>
+          <div className="mt-3 flex justify-center gap-6 text-xl text-primary">
+            <a href={linkedin}>LinkedIn ↗</a>
+            <a href={github}>GitHub ↗</a>
+            <button
+              type="button"
+              className="cursor-pointer"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText("lokeshhazraiem28@gmail.com");
+                  toast.success("Email address copied");
+                } catch {
+                  toast.info("Email Lokesh at lokeshhazraiem28@gmail.com");
+                }
+              }}
+            >
+              Copy email
+            </button>
+          </div>
         </div>
 
         <motion.form
@@ -127,7 +146,8 @@ export function ContactSection() {
                 value={form.name}
                 onChange={(e) => update("name", e.target.value)}
                 className={fieldClass("name")}
-                placeholder="Steve Minecraft"
+                autoComplete="name"
+                placeholder="Your name"
                 maxLength={100}
                 disabled={loading}
               />
@@ -150,6 +170,7 @@ export function ContactSection() {
               <input
                 type="email"
                 id="contact-email"
+                autoComplete="email"
                 value={form.email}
                 onChange={(e) => update("email", e.target.value)}
                 className={fieldClass("email")}

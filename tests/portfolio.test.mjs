@@ -42,3 +42,24 @@ test("Guide API rejects GET and runs without a key", async () => {
     assert.equal(mock.code, 503);
   }
 });
+
+import { projects, skillLinks } from "../src/components/lab/catalog.ts";
+test("All projects have a source and each study has exactly one card", () => {
+  for (const c of cases) assert.equal(projects.filter((p) => p.url === c.url).length, 1);
+  for (const p of projects) assert.match(p.github, /^https:\/\/github\.com\//);
+  assert.equal(skillLinks("SHAP")[0].name, "RoboPulse");
+  assert.equal(skillLinks("XLM-R")[0].name, "AiSOME");
+  assert.equal(skillLinks("LangGraph")[0].name, "CHITTI 2.0");
+});
+test("Villager answers résumé, research, project and internship questions", () => {
+  for (const [question, target] of [
+    ["CV", "#resume"],
+    ["résumé", "#resume"],
+    ["research paper", "/research/aisome"],
+    ["CHITTI 2.0", "/projects/chitti"],
+    ["internship", "#about"],
+    ["QR Attendance", "https://github.com/CodeBridge-Lab/qr-attendance"],
+  ]) {
+    assert.equal(findPassages(question)[0]?.href, target, question);
+  }
+});

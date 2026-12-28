@@ -21,6 +21,7 @@ export default defineConfig({
       { path: "/projects/robopulse" },
       { path: "/projects/safesignal" },
       { path: "/projects/pramaanx" },
+      { path: "/projects/chitti" },
       { path: "/research/aisome" },
       { path: "/notes/the-seventh-reading" },
       { path: "/notes/two-errors" },

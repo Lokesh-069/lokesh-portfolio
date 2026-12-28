@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { WorldBackdrop } from "./WorldBackdrop";
-import { cases, notes, linkedin, other } from "../lab/work";
+import { notes, linkedin, resume } from "../lab/work";
+import { projects, skillLinks } from "../lab/catalog";
 import { findPassages } from "../lab/passages";
 import { Directory } from "../lab/Tools";
 import { Toaster } from "sonner";
@@ -19,75 +20,6 @@ import {
   FloatingCubes,
   HeartBar,
 } from "./MinecraftFX";
-
-const projects = [
-  {
-    name: "SafeSignal",
-    structure: "Emergency Research Lab",
-    icon: "🚨",
-    color: "var(--destructive)",
-    description:
-      "AI emergency detection system using SOS gesture recognition. Detects distress signals in real time and triggers alerts.",
-    tech: ["MediaPipe", "OpenCV", "Flask", "React", "Twilio", "Cloudinary"],
-    github: "https://github.com/Hack-Universe/SafeSignal-AI",
-    live: "https://safe-signal-ai.vercel.app/",
-  },
-  {
-    name: "SafeSignal V2",
-    structure: "Weapon Watchtower",
-    icon: "🛡️",
-    color: "var(--destructive)",
-    description:
-      "Real-time weapon detection and alerting system built during my internship. Runs YOLO pose + object detection on live video and pushes alerts through a dashboard.",
-    tech: ["YOLOv11", "Python", "OpenCV", "Flask"],
-    github: "https://github.com/Lokesh-069/Safe-SignalV2",
-    live: "",
-  },
-  {
-    name: "PramaanX",
-    structure: "Document Vault",
-    icon: "🪪",
-    color: "var(--primary)",
-    description:
-      "AI-powered document and identity verification platform built with a four-person team. I own the Document AI module: OCR, MRZ parsing, tamper detection, database cross-validation and face matching.",
-    tech: ["Python", "FastAPI", "OpenCV", "PaddleOCR", "PyTorch", "InsightFace"],
-    github: "https://github.com/rkivln/PRAMAANX",
-    live: "",
-  },
-  {
-    name: "QueueLess",
-    structure: "Smart Checkout Stall",
-    icon: "🛒",
-    color: "var(--secondary)",
-    description:
-      "Queue-free smart checkout system with a Node/Express/MongoDB backend and a companion mobile app for scan-and-go retail checkout.",
-    tech: ["Node.js", "Express", "MongoDB", "JWT"],
-    github: "https://github.com/Lokesh-069/QueueLess-SmartCheckout",
-    live: "",
-  },
-  {
-    name: "TypeRocket Kids",
-    structure: "Arcade Corner",
-    icon: "🚀",
-    color: "var(--accent)",
-    description:
-      "A playful browser typing game for kids — race a plane or car across the screen by typing the falling words correctly.",
-    tech: ["JavaScript", "HTML5 Canvas", "CSS"],
-    github: "https://github.com/Lokesh-069/TypeRocket-Kids",
-    live: "",
-  },
-  {
-    name: "RoboPulse",
-    structure: "Robotics Lab",
-    icon: "🤖",
-    color: "var(--accent)",
-    description:
-      "Classifying robot faults from six force and torque channels. Extra Trees reached 97.70% macro F1 on 88 recorded events in five-fold cross-validation.",
-    tech: cases[0].stack,
-    github: cases[0].repo,
-    live: "",
-  },
-];
 
 // logos via simple-icons CDN (svg) — colored brand logos
 const ICON = (slug: string, color?: string) =>
@@ -109,7 +41,21 @@ const skills: Record<string, Skill[]> = {
     { name: "Pandas", icon: ICON("pandas") },
     { name: "HTML5", icon: ICON("html5") },
   ],
+  "AI & ML": [
+    { name: "XLM-R", emoji: "📚" },
+    { name: "MuRIL", emoji: "🔤" },
+    { name: "IndicBERT", emoji: "📖" },
+    { name: "YOLO11", emoji: "👁️" },
+    { name: "LangGraph", emoji: "🧠" },
+    { name: "SHAP", emoji: "📊" },
+  ],
   Tools: [
+    { name: "FastAPI", icon: ICON("fastapi") },
+    { name: "Google Colab", emoji: "📓" },
+    { name: "SQLite", icon: ICON("sqlite", "ffffff") },
+    { name: "Three.js", icon: ICON("threedotjs", "ffffff") },
+    { name: "PaddleOCR", emoji: "🔎" },
+    { name: "Pytest", icon: ICON("pytest") },
     { name: "MediaPipe", icon: ICON("mediapipe") },
     { name: "Flask", icon: ICON("flask", "ffffff") },
     { name: "Node.js", icon: ICON("nodedotjs") },
@@ -172,6 +118,21 @@ function SectionHeader({ tag, title }: { tag: string; title: string }) {
 export function Portfolio({ onPlay }: { onPlay: () => void }) {
   const [travel, setTravel] = useState(false);
   const [skill, setSkill] = useState("");
+  const [category, setCategory] = useState("All");
+  const [current, setCurrent] = useState("home");
+  const inspector = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setCurrent(entry.target.id);
+        }
+      },
+      { rootMargin: "-25% 0px -65% 0px" },
+    );
+    document.querySelectorAll("section[id]").forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     const jump = () => {
       const target = document.getElementById(location.hash.slice(1));
@@ -179,10 +140,12 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
       target?.scrollIntoView();
     };
     const frame = requestAnimationFrame(jump);
+    window.addEventListener("hashchange", jump);
     const shortcuts = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setTravel((v) => !v);
+        if (!document.querySelector("dialog[open]:not([aria-label='Quick travel'])"))
+          setTravel((v) => !v);
       }
       if (e.key === "Escape") {
         setSelected(null);
@@ -193,11 +156,23 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
     window.addEventListener("keydown", shortcuts);
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", jump);
       window.removeEventListener("keydown", shortcuts);
     };
   }, []);
   const [selected, setSelected] = useState<number | null>(null);
-  const detail = cases.find((c) => c.name === projects[selected ?? -1]?.name);
+  const detail = selected === null ? null : projects[selected];
+  useEffect(() => {
+    const el = inspector.current;
+    if (!el || !detail) return;
+    el.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      el.close();
+      document.body.style.overflow = overflow;
+    };
+  }, [detail]);
   const [chat, setChat] = useState(false);
   const [chatLog, setChatLog] = useState<{ from: "user" | "npc"; text: string; link?: string }[]>([
     {
@@ -216,7 +191,14 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
       return !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
     };
     const down = (e: KeyboardEvent) => {
-      if (isTyping(e.target)) return;
+      if (
+        isTyping(e.target) ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        document.querySelector("dialog[open]")
+      )
+        return;
       const k = e.key.toLowerCase();
       if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
         keys.add(k);
@@ -234,10 +216,13 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
       if (dy || dx) window.scrollBy({ top: dy, left: dx, behavior: "auto" });
       raf = requestAnimationFrame(loop);
     };
+    const clear = () => keys.clear();
+    window.addEventListener("blur", clear);
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     raf = requestAnimationFrame(loop);
     return () => {
+      window.removeEventListener("blur", clear);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       cancelAnimationFrame(raf);
@@ -296,6 +281,7 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
               className="font-pixel text-[10px] uppercase px-3 py-2 hover:bg-primary hover:text-primary-foreground transition-colors"
               title={id}
               aria-label={id}
+              aria-current={current === id ? "location" : undefined}
             >
               <span className="md:hidden">{icon}</span>
               <span className="hidden md:inline">
@@ -337,10 +323,10 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
         </Block>
         <Block delay={0.4}>
           <p className="font-display text-xl md:text-2xl text-muted-foreground mt-6 leading-snug">
-            AI & Robotics Enthusiast
+            Robotics & AI · IEM Kolkata
             <br />
-            <span className="text-primary">Developer</span> ·{" "}
-            <span className="text-secondary">Problem Solver</span>
+            <span className="text-primary">Machine Learning</span> ·{" "}
+            <span className="text-secondary">Computer Vision</span>
           </p>
         </Block>
         <Block delay={0.55}>
@@ -360,6 +346,11 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
                   S
                 </kbd>{" "}
                 or scroll to explore the LokeshVerse →
+                <span className="mt-2 flex flex-wrap gap-x-4 text-lg text-primary">
+                  <a href="/projects/robopulse">RoboPulse ↗</a>
+                  <a href="/research/aisome">AiSOME ↗</a>
+                  <a href="#resume">Résumé ↓</a>
+                </span>
               </p>
             </div>
           </div>
@@ -380,17 +371,17 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
             {[
               {
                 title: "Student",
-                body: "B.Tech in Robotics & AI, 3rd Year at IEM Newtown.",
+                body: "I’m a third-year B.Tech student in Robotics & AI at IEM Newtown, Kolkata.",
                 icon: "🎓",
               },
               {
-                title: "Passion",
-                body: "Building real-world solutions using AI, computer vision, and automation.",
+                title: "Internship",
+                body: "In May 2026, I worked on SafeSignal V2 at UEM Kolkata, pairing pose estimation with object detection.",
                 icon: "🤖",
               },
               {
-                title: "Mission",
-                body: "Becoming an AI/ML engineer who ships products that matter.",
+                title: "Research",
+                body: "For AiSOME, our team studied how people express support for or opposition to climate action in Bengali, Hindi and English.",
                 icon: "🎯",
               },
             ].map((b, i) => (
@@ -416,9 +407,9 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
                 ▸ {title}
               </a>
             ))}
-            <p className="text-lg text-muted-foreground mt-4">
-              May 2026 · UEM Kolkata summer internship · SafeSignal V2
-            </p>
+            <a className="block mt-3 text-xl hover:text-accent" href="/research/aisome">
+              ▸ Why a negative comment can support climate action
+            </a>
           </details>
         </div>
       </section>
@@ -428,31 +419,59 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
         <RedstoneDust count={26} />
         <div className="mx-auto max-w-5xl">
           <SectionHeader tag="LOCATION 02" title="🏗️ Structures" />
-          <div className="grid gap-6 md:grid-cols-2">
-            {projects.map((p, i) => (
-              <Block key={p.name} delay={i * 0.15}>
-                <button
-                  onClick={() => setSelected(i)}
-                  className="pixel-border bg-card p-6 text-left w-full h-full hover:scale-[1.02] transition-transform cursor-pointer block"
-                  style={{ borderLeftColor: p.color, borderLeftWidth: 8 }}
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="text-5xl animate-float-block">{p.icon}</div>
-                    <div className="font-pixel text-[10px] text-muted-foreground">
-                      {p.structure}
-                    </div>
-                  </div>
-                  <h3 className="font-pixel text-lg mb-2 text-primary">{p.name}</h3>
-                  <p className="font-display text-base text-foreground/80 line-clamp-2">
-                    {p.description}
-                  </p>
-                  <div className="mt-4 font-pixel text-[10px] text-accent">▸ CLICK TO INSPECT</div>
-                </button>
-              </Block>
+          <div
+            role="group"
+            aria-label="Filter projects"
+            className="mb-7 flex flex-wrap justify-center gap-2"
+          >
+            {["All", "AI & ML", "Research", "Web & games"].map((group) => (
+              <button
+                key={group}
+                aria-pressed={group === category}
+                onClick={() => setCategory(group)}
+                className={`pixel-border px-3 py-3 font-pixel text-[10px] cursor-pointer ${group === category ? "bg-primary text-primary-foreground" : "bg-muted hover:text-accent"}`}
+              >
+                {group}
+              </button>
             ))}
           </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            {projects.map(
+              (p, i) =>
+                (category === "All" || category === p.group) && (
+                  <Block key={p.name} delay={(i % 2) * 0.08}>
+                    <button
+                      aria-haspopup="dialog"
+                      onClick={() => setSelected(i)}
+                      className="pixel-border bg-card p-6 text-left w-full h-full hover:scale-[1.02] transition-transform cursor-pointer flex flex-col"
+                      style={{ borderLeftColor: p.color, borderLeftWidth: 8 }}
+                    >
+                      <div className="flex w-full gap-2 items-start justify-between mb-3">
+                        <div className="text-5xl animate-float-block">{p.icon}</div>
+                        <div className="font-pixel text-[10px] text-muted-foreground">
+                          {p.structure}
+                        </div>
+                      </div>
+                      <h3 className="font-pixel text-sm sm:text-lg mb-2 text-primary">{p.name}</h3>
+                      <div className="text-xl text-accent mb-1">{p.result}</div>
+                      <p className="font-display text-lg text-foreground/90 leading-snug">
+                        {p.description}
+                      </p>
+                      <div className="pt-4 mt-auto font-pixel text-[10px] text-accent">
+                        ▸ INSPECT{" "}
+                        {p.name === "RoboPulse"
+                          ? "+ SENSOR REPLAY"
+                          : p.group === "Research"
+                            ? "+ RESEARCH"
+                            : ""}
+                      </div>
+                    </button>
+                  </Block>
+                ),
+            )}
+          </div>
           <div className="mt-6 text-center text-primary text-lg">
-            <a href={other[3][2]}>QR Attendance ↗</a> ·{" "}
+            <a href="#research">AiSOME results ↓</a> ·{" "}
             <button onClick={() => setTravel(true)}>Quick travel (⌘ / Ctrl + K)</button>
           </div>
         </div>
@@ -466,6 +485,9 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
         <XPOrbs count={18} />
         <div className="mx-auto max-w-5xl">
           <SectionHeader tag="LOCATION 04" title="🎒 Inventory" />
+          <p className="text-center text-xl text-muted-foreground mb-6">
+            Select a skill marked <span className="text-accent">◆</span> to see where I used it.
+          </p>
           <div className="space-y-8">
             {Object.entries(skills).map(([cat, items], ci) => (
               <Block key={cat} delay={ci * 0.1}>
@@ -474,7 +496,7 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
                   {items.map((s, i) => (
                     <motion.button
                       type="button"
-                      disabled={!cases.some((c) => c.stack.includes(s.name))}
+                      disabled={!skillLinks(s.name).length}
                       onClick={() => setSkill((v) => (v === s.name ? "" : s.name))}
                       aria-pressed={skill === s.name}
                       key={s.name}
@@ -488,7 +510,7 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
                         rotate: [-3, 3, -2, 0],
                         transition: { rotate: { duration: 0.5, ease: "easeInOut" } },
                       }}
-                      className="group relative flex flex-col items-center justify-center text-center p-2 cursor-pointer"
+                      className="group relative flex flex-col items-center justify-center text-center p-2 cursor-pointer disabled:cursor-default"
                     >
                       {/* glow aura */}
                       <div
@@ -508,19 +530,38 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
                         style={{ animationDelay: `${i * 0.12}s` }}
                       >
                         {s.icon ? (
-                          <img
-                            src={s.icon}
-                            alt={s.name}
-                            loading="lazy"
-                            className="h-10 w-10 object-contain drop-shadow-[0_0_8px_hsl(var(--primary)/0.6)] group-hover:drop-shadow-[0_0_14px_hsl(var(--accent)/0.9)] transition-all"
-                            style={{ imageRendering: "pixelated" }}
-                          />
+                          <>
+                            <img
+                              src={s.icon}
+                              alt=""
+                              onError={(e) => {
+                                e.currentTarget.hidden = true;
+                                e.currentTarget.nextElementSibling?.removeAttribute("hidden");
+                              }}
+                              loading="lazy"
+                              className="h-10 w-10 object-contain drop-shadow-[0_0_8px_hsl(var(--primary)/0.6)] group-hover:drop-shadow-[0_0_14px_hsl(var(--accent)/0.9)] transition-all"
+                              style={{ imageRendering: "pixelated" }}
+                            />
+                            <span
+                              className="font-pixel text-sm text-primary"
+                              aria-hidden="true"
+                              hidden
+                            >
+                              {s.name.slice(0, 2)}
+                            </span>
+                          </>
                         ) : (
                           <span className="text-3xl">{s.emoji}</span>
                         )}
                       </div>
                       <div className="relative font-pixel text-[9px] text-foreground/90 leading-tight group-hover:text-primary transition-colors">
                         {s.name}
+                        {skillLinks(s.name).length > 0 && (
+                          <span aria-hidden="true" className="text-accent">
+                            {" "}
+                            ◆
+                          </span>
+                        )}
                       </div>
                     </motion.button>
                   ))}
@@ -528,13 +569,11 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
                 {items.some((s) => s.name === skill) && (
                   <div className="text-center mt-4 pixel-border bg-muted p-3" aria-live="polite">
                     {skill} ·{" "}
-                    {cases
-                      .filter((c) => c.stack.includes(skill))
-                      .map((c) => (
-                        <a key={c.slug} href={c.url} className="mx-2 text-primary">
-                          {c.name} ↗
-                        </a>
-                      ))}
+                    {skillLinks(skill).map((c) => (
+                      <a key={c.name} href={c.url ?? c.github} className="mx-2 text-primary">
+                        {c.name} ↗
+                      </a>
+                    ))}
                   </div>
                 )}
               </Block>
@@ -582,20 +621,15 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
               </div>
               <h3 className="font-pixel text-xl md:text-2xl text-primary mb-3">Lokesh's Resume</h3>
               <p className="font-display text-lg text-foreground/90 mb-6">
-                A scroll of accomplishments, skills, and quests undertaken. Open to read or claim a
-                copy for your own inventory.
+                One page covering my AI and robotics work, including RoboPulse, SafeSignal, PramaanX
+                and our AiSOME research results.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <a
-                  href="/Lokesh_Hazra_Resume.pdf"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="pixel-btn text-center"
-                >
+                <a href={resume} target="_blank" rel="noreferrer" className="pixel-btn text-center">
                   📖 VIEW SCROLL ↗
                 </a>
                 <a
-                  href="/Lokesh_Hazra_Resume.pdf"
+                  href={resume}
                   download="Lokesh_Hazra_Resume.pdf"
                   className="pixel-btn pixel-btn-purple text-center"
                 >
@@ -636,8 +670,11 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
 
       {/* PROJECT MODAL */}
       {selected !== null && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur p-4"
+        <dialog
+          ref={inspector}
+          aria-labelledby="project-title"
+          className="m-auto bg-transparent text-foreground w-[calc(100%-2rem)] max-w-lg backdrop:bg-background/80 backdrop:backdrop-blur"
+          onCancel={() => setSelected(null)}
           onClick={() => setSelected(null)}
         >
           <motion.div
@@ -658,7 +695,10 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
             <div className="font-pixel text-[10px] text-accent mb-1">
               {projects[selected].structure}
             </div>
-            <h3 className="font-pixel text-xl text-primary mb-3">{projects[selected].name}</h3>
+            <h3 id="project-title" className="font-pixel text-sm sm:text-xl text-primary mb-3">
+              {projects[selected].name}
+            </h3>
+            <p className="text-xl text-accent mb-2">{projects[selected].result}</p>
             <p className="font-display text-lg mb-4">{projects[selected].description}</p>
             <div className="mb-4">
               <div className="font-pixel text-[10px] text-secondary mb-2">▸ TECH STACK</div>
@@ -670,13 +710,18 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
                 ))}
               </div>
             </div>
-            {detail && (
+            {detail?.url && (
               <a className="block pixel-btn text-center mb-3" href={detail.url}>
-                {detail.slug === "robopulse" ? "Case study + sensor replay" : "Read case study"} →
+                {detail.url === "/projects/robopulse"
+                  ? "Case study + sensor replay"
+                  : detail.group === "Research"
+                    ? "Research + paper status"
+                    : "Read case study"}{" "}
+                →
               </a>
             )}
             {projects[selected].github && (
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <a
                   href={projects[selected].github}
                   target="_blank"
@@ -698,20 +743,20 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
               </div>
             )}
           </motion.div>
-        </div>
+        </dialog>
       )}
 
       {/* AI Villager */}
       <button
         onClick={() => setChat((c) => !c)}
-        className="fixed bottom-6 right-6 z-40 pixel-border bg-card p-3 hover:scale-110 transition-transform"
+        className="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 z-40 pixel-border bg-card p-2 sm:p-3 hover:scale-110 transition-transform"
         title="Chat with villager"
       >
         <div className="text-3xl">🧙</div>
       </button>
       {chat && (
         <div
-          className="fixed bottom-24 right-6 z-40 pixel-border bg-card w-80 max-w-[calc(100vw-2rem)] flex flex-col"
+          className="fixed bottom-24 right-4 sm:right-6 z-40 pixel-border bg-card w-80 max-w-[calc(100vw-2rem)] flex flex-col"
           style={{ height: "min(420px, 75dvh)" }}
         >
           <div className="font-pixel text-[10px] bg-secondary text-secondary-foreground p-3 flex justify-between">
@@ -722,7 +767,7 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
             <small>Questions go to an AI service. Keep personal details out.</small>
           )}
           <div
-            className="flex-1 overflow-y-auto p-3 space-y-2"
+            className="flex-1 overflow-y-auto p-3 space-y-2 text-lg"
             ref={(el) => {
               if (el) el.scrollTop = el.scrollHeight;
             }}
@@ -730,7 +775,7 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
             {chatLog.map((m, i) => (
               <div
                 key={i}
-                className={`font-display text-sm ${m.from === "user" ? "text-right" : ""}`}
+                className={`font-display text-lg ${m.from === "user" ? "text-right" : ""}`}
               >
                 <div
                   className={`inline-block px-3 py-2 pixel-border max-w-[85%] ${m.from === "user" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
@@ -746,7 +791,7 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
             ))}
           </div>
           <div className="p-2 border-t border-border flex gap-1 flex-wrap">
-            {["Projects?", "Skills?", "Awards?", "AiSOME?"].map((q) => (
+            {["RoboPulse?", "AiSOME?", "Skills?", "Résumé?"].map((q) => (
               <button
                 key={q}
                 onClick={() => ask(q)}
@@ -767,7 +812,8 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
               maxLength={180}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask anything..."
+              aria-label="Ask the Villager"
+              placeholder="Ask about a project…"
               className="min-w-0 flex-1 bg-input px-2 py-1 font-display text-sm pixel-border"
             />
             <button className="pixel-btn !py-1 !px-3 !text-[10px]">SEND</button>
