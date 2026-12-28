@@ -1,6 +1,6 @@
 # LokeshVerse
 
-Lokesh Hazra’s pixel-art portfolio. The default page works without WebGL. Rotate island loads the Three.js model on demand. Play opens the original world and energy collection game. The arrow buttons work on touch screens. Use Ctrl/Command + K for quick travel.
+Lokesh Hazra’s original playable voxel world. Press Start to collect energy or skip the game to visit the portfolio. The intro, Villager, Structures, Trophy Chamber and Inventory remain accessible without WebGL. Open RoboPulse under Structures for the interactive sensor demo and rotatable arm. The original WASD controls work alongside touch arrows. Ctrl/Command + K opens quick travel once inside the portfolio.
 
 ## Development
 

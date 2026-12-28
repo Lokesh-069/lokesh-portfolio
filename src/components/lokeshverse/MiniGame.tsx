@@ -175,8 +175,10 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
         ))}
       </div>
       <p className="mt-4 font-display text-lg text-muted-foreground">
-        Tap arrows or use <kbd className="pixel-border bg-muted px-2 py-0.5 text-xs">WASD</kbd> to
-        move. Collect cyan cubes. Avoid red.
+        <span className="md:hidden">Tap arrows or use </span>
+        <span className="hidden md:inline">Use </span>
+        <kbd className="pixel-border bg-muted px-2 py-0.5 text-xs">WASD</kbd> to move. Collect cyan
+        cubes. Avoid red.
       </p>
     </div>
   );
