@@ -1,3 +1,4 @@
+import { AmbientParticles } from "./MinecraftFX";
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { z } from "zod";
@@ -85,7 +86,8 @@ export function ContactSection() {
     } rounded-xl px-4 py-3 pl-11 font-display text-lg text-foreground placeholder:text-muted-foreground/60 outline-none transition-all focus:border-primary/60 focus:bg-white/10 focus:shadow-glow`;
 
   return (
-    <section id="contact" className="relative px-4 py-16 overflow-hidden">
+    <section id="contact" className="relative px-4 py-32 overflow-hidden">
+      <AmbientParticles count={18} color="#34d399" />
       {/* Glow backdrops */}
       <div className="absolute top-1/4 left-1/4 h-72 w-72 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 h-72 w-72 rounded-full bg-secondary/20 blur-3xl pointer-events-none" />
@@ -93,10 +95,10 @@ export function ContactSection() {
       <div className="relative mx-auto max-w-2xl">
         <div className="mb-10 text-center">
           <div className="font-pixel text-[10px] text-primary tracking-widest mb-3">
-            ▸ SEND A MESSAGE ◂
+            ▸ LOCATION 06 ◂
           </div>
           <h2 className="font-pixel text-2xl md:text-4xl text-shadow-block bg-gradient-to-b from-foreground to-primary bg-clip-text text-transparent">
-            Get in touch
+            ✉️ Get In Touch
           </h2>
           <p className="font-display text-base md:text-lg text-muted-foreground mt-3">
             Have a question about a project or an opportunity?
@@ -105,7 +107,7 @@ export function ContactSection() {
 
         <motion.form
           ref={formRef}
-          initial={false}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}

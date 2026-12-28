@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
-import { VoxelWorld } from "./VoxelWorld";
+import { WorldBackdrop } from "./WorldBackdrop";
 
 export function Intro({ onStart, onSkipGame }: { onStart: () => void; onSkipGame: () => void }) {
   const [phase, setPhase] = useState<"loading" | "reveal" | "ready">("loading");
@@ -14,7 +14,7 @@ export function Intro({ onStart, onSkipGame }: { onStart: () => void; onSkipGame
     <div className="fixed inset-0 z-40 overflow-hidden bg-background">
       <div className="absolute inset-0 starfield opacity-50" />
       <div className="absolute inset-0">
-        <VoxelWorld intro={phase !== "ready"} />
+        <WorldBackdrop intro={phase !== "ready"} />
       </div>
 
       {/* Vignette */}
@@ -59,7 +59,7 @@ export function Intro({ onStart, onSkipGame }: { onStart: () => void; onSkipGame
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.4, type: "spring", stiffness: 150 }}
-              className="font-pixel text-4xl md:text-7xl text-shadow-glow bg-gradient-to-b from-primary via-secondary to-accent bg-clip-text text-transparent"
+              className="world-title font-pixel text-4xl md:text-7xl text-shadow-glow bg-gradient-to-b from-primary via-secondary to-accent bg-clip-text text-transparent"
               style={{ WebkitTextStroke: "1px rgba(0,0,0,0.5)" }}
             >
               LOKESHVERSE

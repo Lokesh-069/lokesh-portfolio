@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { Brand } from "../components/lokeshverse/Portfolio";
+import { Island } from "../components/lab/Island";
 import { cases, notes, site } from "../components/lab/work";
 import Pulse from "../components/lab/Pulse";
 export const Route = createFileRoute("/$category/$slug")({
@@ -31,12 +31,14 @@ function Page() {
   return (
     <main className="study">
       <div className="wrap bar">
-        <Brand />
+        <a href="/" className="font-pixel text-primary">
+          LokeshVerse
+        </a>
         <a href={"/#" + (note ? "notes" : c?.slug === "aisome" ? "research" : "projects")}>
           ← Back
         </a>
       </div>
-      <article className="wrap zone">
+      <article className="wrap zone pixel-border bg-card">
         <div className="eyebrow">{note?.[2] || c?.field}</div>
         <h1>{c?.name || note?.[1]}</h1>
         {note && (
@@ -51,11 +53,11 @@ function Page() {
             <p>{c.summary}</p>
             <div className="tech">{c.stack.join(" · ")}</div>
             <div className="buttons">
-              <a className="action" href={c.repo}>
+              <a className="pixel-btn" href={c.repo}>
                 GitHub ↗
               </a>
               {c.live && (
-                <a className="action alt" href={c.live}>
+                <a className="pixel-btn pixel-btn-purple" href={c.live}>
                   View app ↗
                 </a>
               )}
@@ -80,6 +82,14 @@ function Page() {
                 {c.slug === "robopulse" && i === 1 && (
                   <>
                     <Pulse />
+                    <details>
+                      <summary>Explore the voxel arm</summary>
+                      <Island />
+                      <small>
+                        This illustration is a separate 3D model. It does not replay a measured
+                        joint trajectory.
+                      </small>
+                    </details>
                     <details>
                       <summary>Watch the sensor replay · 19 s</summary>
                       <video
