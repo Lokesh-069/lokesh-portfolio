@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useEffect, useRef, useMemo, useState } from "react";
 
 export type Certificate = {
   id: string;
@@ -294,7 +294,14 @@ function TrophyChamber() {
       color: "var(--gold)",
     },
     {
-      icon: "🥇",
+      icon: "🥈",
+      title: "2ND & 4TH",
+      subtitle: "AiSOME · Neural Nexus",
+      note: "Bengali · Hindi",
+      color: "var(--accent)",
+    },
+    {
+      icon: "🏅",
       title: "TOP 10 FINALIST",
       subtitle: "TechSprint 2026",
       note: "GDG × Hack2Skill",
@@ -314,10 +321,10 @@ function TrophyChamber() {
           🏰 THE TROPHY CHAMBER
         </h3>
         <p className="font-display text-base text-muted-foreground mt-2">
-          Winner • Innovation • Problem Solver
+          Hackathon and research results
         </p>
       </div>
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-3">
         {trophies.map((t, i) => (
           <motion.div
             key={t.title}
@@ -370,7 +377,7 @@ function TrophyChamber() {
                 ACHIEVEMENT UNLOCKED
               </div>
               <h4
-                className="font-pixel text-xl md:text-2xl text-shadow-glow mb-2"
+                className="font-pixel text-base xl:text-lg text-shadow-glow mb-2"
                 style={{ color: t.color }}
               >
                 {t.title}
@@ -389,6 +396,19 @@ export function HallOfKnowledge() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<Certificate | null>(null);
+
+  const certificate = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = certificate.current;
+    if (!dialog || !active) return;
+    dialog.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog.close();
+      document.body.style.overflow = overflow;
+    };
+  }, [active]);
 
   const filtered = useMemo(() => {
     return CERTIFICATES.filter((c) => {
@@ -426,10 +446,14 @@ export function HallOfKnowledge() {
         >
           <h3 className="font-pixel text-sm text-accent">📜 AiSOME · Neural Nexus</h3>
           <p className="text-2xl mt-3 text-primary">2nd in Bengali · 4th in Hindi</p>
-          <p className="text-lg">
-            Multilingual climate stance detection · Team paper selected for publication
+          <p className="text-xl mx-auto max-w-2xl my-3">
+            Our team used three multilingual models to identify whether a comment supports climate
+            action, opposes it or takes no clear position.
           </p>
-          <span className="font-pixel text-[10px] text-accent">▸ READ RESEARCH</span>
+          <p className="text-xl mb-4" style={{ color: "var(--gold)" }}>
+            Research paper selected for publication
+          </p>
+          <span className="font-pixel text-[10px] text-accent">▸ EXPLORE THE STUDY</span>
         </a>
 
         {/* Search + filter */}
@@ -440,14 +464,16 @@ export function HallOfKnowledge() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search unlocks..."
-                className="flex-1 bg-transparent outline-none font-display text-base"
+                aria-label="Search certificates"
+                placeholder="Search certificates…"
+                className="flex-1 min-w-0 bg-transparent outline-none font-display text-base"
               />
             </div>
             <div className="flex flex-wrap gap-1">
               {FILTERS.map((f) => (
                 <button
                   key={f}
+                  aria-pressed={filter === f}
                   onClick={() => setFilter(f)}
                   className={`font-pixel text-[9px] px-3 py-2 pixel-border transition-colors ${
                     filter === f
@@ -496,11 +522,11 @@ export function HallOfKnowledge() {
       {/* Modal */}
       <AnimatePresence>
         {active && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-background/85 backdrop-blur p-4"
+          <dialog
+            ref={certificate}
+            onCancel={() => setActive(null)}
+            aria-label={active.title}
+            className="m-auto w-[calc(100%-2rem)] max-w-2xl bg-transparent text-foreground backdrop:bg-background/85 backdrop:backdrop-blur"
             onClick={() => setActive(null)}
           >
             <motion.div
@@ -532,6 +558,7 @@ export function HallOfKnowledge() {
                   ▸ CERTIFICATE UNLOCKED ◂
                 </div>
                 <button
+                  aria-label="Close certificate"
                   onClick={() => setActive(null)}
                   className="font-pixel text-xs text-muted-foreground hover:text-destructive"
                 >
@@ -586,7 +613,7 @@ export function HallOfKnowledge() {
                   </div>
                 </div>
               </div>
-              <div className="flex gap-3 mt-5">
+              <div className="flex flex-wrap gap-3 mt-5">
                 <button onClick={() => setActive(null)} className="pixel-btn flex-1 text-center">
                   CLOSE
                 </button>
@@ -602,7 +629,7 @@ export function HallOfKnowledge() {
                 )}
               </div>
             </motion.div>
-          </motion.div>
+          </dialog>
         )}
       </AnimatePresence>
     </section>

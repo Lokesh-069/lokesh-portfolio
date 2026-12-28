@@ -1,3 +1,4 @@
+import { projects } from "./catalog.ts";
 import { cases } from "./work.ts";
 const sources = [
   ...cases.map((c) => [
@@ -6,6 +7,25 @@ const sources = [
     [c.summary, ...c.story.map((v) => v[1])].join("\n"),
     c.stack.join(" "),
   ]),
+  ...projects.filter((p) => !p.url).map((p) => [p.name, p.github, p.description, p.tech.join(" ")]),
+  [
+    "Résumé",
+    "#resume",
+    "View or download Lokesh’s one-page PDF with his education, AI projects and AiSOME results.",
+    "resume cv pdf download",
+  ],
+  [
+    "Internship",
+    "#about",
+    "During his May 2026 summer internship at UEM Kolkata, Lokesh worked on SafeSignal V2 using YOLO11 pose estimation and object detection.",
+    "experience intern",
+  ],
+  [
+    "Research",
+    "/research/aisome",
+    "The Neural Nexus team placed second in Bengali and fourth in Hindi at AiSOME. The paper on multilingual climate stance detection was selected for publication.",
+    "publication paper nlp",
+  ],
   [
     "Achievements",
     "#achievements",
@@ -33,12 +53,17 @@ const sources = [
   [
     "Projects",
     "#projects",
-    "Explore RoboPulse for robotics, SafeSignal for computer vision and PramaanX for document screening.",
+    "Explore RoboPulse for robot fault diagnosis, CHITTI 2.0 for voice assistants, SafeSignal for computer vision and AiSOME for multilingual research.",
     "portfolio projects work builds",
   ],
 ];
 // Score whole word matches by inverse document frequency. Give exact project names more weight.
-const words = (text: string): string[] => text.toLowerCase().match(/[a-z0-9]+/g) || [];
+const words = (text: string): string[] =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .match(/[a-z0-9]+/g) || [];
 const aliases: Record<string, string> = {
   won: "achievements",
   awards: "achievements",
@@ -49,6 +74,7 @@ const aliases: Record<string, string> = {
   errors: "mistook",
   mistakes: "mistook",
   study: "research",
+  bangla: "bengali",
   paper: "publication",
   education: "college",
   models: "model",

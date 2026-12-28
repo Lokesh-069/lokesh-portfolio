@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { StanceExamples } from "../components/lab/StanceExamples";
 import { Island } from "../components/lab/Island";
 import { cases, notes, site } from "../components/lab/work";
 import Pulse from "../components/lab/Pulse";
@@ -51,6 +52,13 @@ function Page() {
         {c && (
           <>
             <p>{c.summary}</p>
+            {c.slug === "aisome" && (
+              <div className="pixel-border bg-muted px-5 py-4 mb-5">
+                <strong className="text-accent">Neural Nexus · AiSOME</strong>
+                <div className="text-2xl text-primary">2nd in Bengali · 4th in Hindi</div>
+                <div>Team paper selected for publication</div>
+              </div>
+            )}
             <div className="tech">{c.stack.join(" · ")}</div>
             <div className="buttons">
               <a className="pixel-btn" href={c.repo}>
@@ -79,6 +87,7 @@ function Page() {
               <section key={h}>
                 <h2>{h}</h2>
                 <p>{t}</p>
+                {c.slug === "aisome" && i === 0 && <StanceExamples />}
                 {c.slug === "robopulse" && i === 1 && (
                   <>
                     <Pulse />

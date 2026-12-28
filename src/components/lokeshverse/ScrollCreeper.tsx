@@ -105,9 +105,14 @@ export function ScrollCreeper() {
   const [vw, setVw] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
   const [vh, setVh] = useState(typeof window !== "undefined" ? window.innerHeight : 768);
   const [maxScroll, setMaxScroll] = useState(0);
+  const [moving, setMoving] = useState(false);
 
   useEffect(() => {
+    let idle: number;
     const onScroll = () => {
+      setMoving(true);
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => setMoving(false), 400);
       setScroll(window.scrollY);
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setMaxScroll(max);
@@ -122,6 +127,7 @@ export function ScrollCreeper() {
     window.addEventListener("resize", onResize);
     onScroll();
     return () => {
+      window.clearTimeout(idle);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
@@ -177,8 +183,8 @@ export function ScrollCreeper() {
         className="pointer-events-none fixed left-0 top-0 z-20 will-change-transform"
         style={{
           transform: `translate3d(${x}px, ${y + hop}px, 0) rotate(${rot}deg) scaleX(${facing}) scale(${spawnScale * expandScale})`,
-          opacity: spawnOpacity * creeperOpacity,
-          transition: isBlasting ? "none" : "transform 80ms linear",
+          opacity: moving || isBlasting ? spawnOpacity * creeperOpacity : 0,
+          transition: isBlasting ? "none" : "transform 80ms linear, opacity 240ms ease",
         }}
       >
         <CreeperSVG flashIntensity={flashIntensity} />

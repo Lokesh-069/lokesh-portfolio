@@ -1,18 +1,25 @@
 import { useEffect, useRef, useState } from "react";
-import { links, cases, notes, resume, github, linkedin } from "./work";
+import { projects } from "./catalog";
+import { links, notes, resume, github, linkedin } from "./work";
 const destinations = [
   ...links.map(([title, id]) => [title, "#" + id]),
   ["Download résumé", resume],
   ["Play LokeshVerse", "play"],
   ["GitHub", github],
   ["LinkedIn", linkedin],
-  ...cases.map((c) => [c.name, c.url]),
+  ...projects.map((p) => [p.name, p.url ?? p.github]),
   ...notes.map((n) => [n[1], "/notes/" + n[0]]),
 ];
 export function Directory({ close, play }: { close: () => void; play: () => void }) {
   const [q, set] = useState("");
   const ref = useRef<HTMLDialogElement>(null);
-  const found = destinations.filter(([title]) => title.toLowerCase().includes(q.toLowerCase()));
+  const normalize = (s: string) =>
+    s
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+  const found = destinations.filter(([title]) => normalize(title).includes(normalize(q)));
   useEffect(() => {
     const el = ref.current!;
     el.showModal();

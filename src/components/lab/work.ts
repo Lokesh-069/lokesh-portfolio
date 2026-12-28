@@ -15,7 +15,7 @@ export const cases = [
       "I used force and torque readings to distinguish normal robot motion from three types of failure.",
     repo: github + "/RoboPulse",
     stack: ["Python", "scikit-learn", "SHAP", "FastAPI", "React", "Three.js"],
-    flow: ["6 sensors", "30 features", "Extra Trees", "Diagnosis"],
+    flow: ["6 channels", "30 features", "Extra Trees", "Diagnosis"],
     story: [
       [
         "Can a robot tell what went wrong?",
@@ -109,8 +109,18 @@ export const cases = [
     repo: "https://github.com/APatel-1305/AiSOME-Neural-Nexus",
     summary:
       "Our team studied how people express support, opposition or no clear stance on climate action across Bengali, Hindi and English.",
-    stack: ["Python", "PyTorch", "XLM-R", "IndicBERT", "MuRIL"],
-    flow: ["Comments", "Tokenisation", "3 encoders", "Stance"],
+    stack: [
+      "Python",
+      "PyTorch",
+      "XLM-R",
+      "IndicBERT",
+      "MuRIL",
+      "scikit-learn",
+      "Pandas",
+      "NumPy",
+      "Google Colab",
+    ],
+    flow: ["Climate comments", "3 encoders", "Weighted vote", "Stance"],
     story: [
       [
         "What does a comment support?",
@@ -118,7 +128,7 @@ export const cases = [
       ],
       [
         "Team approach",
-        "I contributed to the Neural Nexus team’s multilingual study. We fine-tuned XLM-R, IndicBERT and MuRIL and combined their predictions using performance-based weights.",
+        "Our team adapted XLM-R, IndicBERT and MuRIL to climate-related text, then fine-tuned each model to classify stance. We compared two ways of combining class probabilities. One gave the models equal weight. The other gave more weight to models that performed better in validation.",
       ],
       [
         "Competition results",
@@ -130,21 +140,33 @@ export const cases = [
       ],
     ],
   },
+  {
+    slug: "chitti",
+    name: "CHITTI 2.0",
+    field: "Conversational AI",
+    tag: "Voice & text",
+    icon: "voice",
+    repo: github + "/Chitti-2.0",
+    summary:
+      "A multilingual assistant that routes voice and text requests to tools for research, email and scheduling.",
+    stack: ["Python", "LangGraph", "FastAPI", "React", "TypeScript", "Pytest"],
+    flow: ["Voice or text", "FastAPI", "LangGraph", "Specialist"],
+    story: [
+      [
+        "From a request to a task",
+        "Our team built a workspace for English, Hindi, Bengali and mixed-language requests. The React interface sends a request to FastAPI. A LangGraph supervisor chooses the specialist that can handle it.",
+      ],
+      [
+        "Why confirmation matters",
+        "“Find a time for a meeting” and “send a meeting invitation” sound similar. One looks up information. The other affects someone else’s calendar. The assistant can ask for confirmation before carrying out an action.",
+      ],
+      [
+        "What is still experimental",
+        "The robot command path includes a simulator. Physical robot operation remains unverified. The camera preview and emotion-session tests are early work, with live emotion inference still under development.",
+      ],
+    ],
+  },
 ].map((c) => ({ ...c, url: (c.slug === "aisome" ? "/research/" : "/projects/") + c.slug }));
-export const other = [
-  ["SafeSignal V2", "YOLO11 pose and object detection", github + "/Safe-SignalV2"],
-  [
-    "QueueLess",
-    "Scan-and-go checkout with Express and MongoDB",
-    github + "/QueueLess-SmartCheckout",
-  ],
-  ["TypeRocket Kids", "A typing race built with HTML Canvas", github + "/TypeRocket-Kids"],
-  [
-    "QR Attendance",
-    "A QR scanner and location-aware check-in flow",
-    "https://github.com/CodeBridge-Lab/qr-attendance",
-  ],
-];
 export const notes = [
   [
     "the-seventh-reading",
@@ -172,9 +194,12 @@ export const notes = [
   ],
 ] as const;
 export const links = [
+  ["Home", "home"],
+  ["About · Village Library", "about"],
   ["Projects", "projects"],
   ["Research", "research"],
   ["Achievements", "achievements"],
   ["Skills", "skills"],
+  ["Résumé", "resume"],
   ["Contact", "contact"],
 ];

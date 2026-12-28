@@ -208,3 +208,15 @@
 .study .rotate svg{width:18px}
 .study .island{margin:10px auto}
 .study .spread{font-size:18px}
+
+.world-hud a[aria-current="location"] {
+  box-shadow: inset 0 -3px var(--primary);
+}
+#research, #notes { scroll-margin-top: 110px; }
+#projects button[aria-haspopup] { overflow-wrap: anywhere; }
+#skills button .font-pixel { overflow-wrap: anywhere; max-width: 100%; }
+@media (max-width: 480px) {
+  #skills button .font-pixel { font-size: 8px; }
+  dialog[aria-labelledby="project-title"] .pixel-btn { font-size: 10px; padding-inline: 10px; }
+  #home { padding-block: 108px 80px; }
+}
