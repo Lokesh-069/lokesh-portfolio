@@ -4,7 +4,6 @@ import { z } from "zod";
 import emailjs from "@emailjs/browser";
 import { toast } from "sonner";
 import { Loader2, Send, Mail, User, MessageSquare, Tag } from "lucide-react";
-import { AmbientParticles } from "./MinecraftFX";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
@@ -44,6 +43,17 @@ export function ContactSection() {
       return;
     }
 
+    if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
+      window.location.href =
+        "mailto:lokeshhazraiem28@gmail.com?subject=" +
+        encodeURIComponent(parsed.data.subject) +
+        "&body=" +
+        encodeURIComponent(
+          parsed.data.message + "\n\n" + parsed.data.name + " · " + parsed.data.email,
+        );
+      toast.info("Send the draft in your email app, or use the address below.");
+      return;
+    }
     setLoading(true);
     try {
       await emailjs.send(
@@ -75,8 +85,7 @@ export function ContactSection() {
     } rounded-xl px-4 py-3 pl-11 font-display text-lg text-foreground placeholder:text-muted-foreground/60 outline-none transition-all focus:border-primary/60 focus:bg-white/10 focus:shadow-glow`;
 
   return (
-    <section id="contact" className="relative px-4 py-32 overflow-hidden">
-      <AmbientParticles count={18} color="#34d399" />
+    <section id="contact" className="relative px-4 py-16 overflow-hidden">
       {/* Glow backdrops */}
       <div className="absolute top-1/4 left-1/4 h-72 w-72 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 h-72 w-72 rounded-full bg-secondary/20 blur-3xl pointer-events-none" />
@@ -84,19 +93,19 @@ export function ContactSection() {
       <div className="relative mx-auto max-w-2xl">
         <div className="mb-10 text-center">
           <div className="font-pixel text-[10px] text-primary tracking-widest mb-3">
-            ▸ LOCATION 06 ◂
+            ▸ SEND A MESSAGE ◂
           </div>
           <h2 className="font-pixel text-2xl md:text-4xl text-shadow-block bg-gradient-to-b from-foreground to-primary bg-clip-text text-transparent">
-            ✉️ Get In Touch
+            Get in touch
           </h2>
           <p className="font-display text-base md:text-lg text-muted-foreground mt-3">
-            Drop a message — it travels straight to Lokesh's inbox.
+            Have a question about a project or an opportunity?
           </p>
         </div>
 
         <motion.form
           ref={formRef}
-          initial={{ opacity: 0, y: 30 }}
+          initial={false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
@@ -105,11 +114,14 @@ export function ContactSection() {
         >
           {/* Name */}
           <div>
-            <label className="font-pixel text-[10px] text-accent block mb-2">▸ FULL NAME</label>
+            <label htmlFor="contact-name" className="font-pixel text-[10px] text-accent block mb-2">
+              ▸ FULL NAME
+            </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="text"
+                id="contact-name"
                 value={form.name}
                 onChange={(e) => update("name", e.target.value)}
                 className={fieldClass("name")}
@@ -125,11 +137,17 @@ export function ContactSection() {
 
           {/* Email */}
           <div>
-            <label className="font-pixel text-[10px] text-accent block mb-2">▸ EMAIL ADDRESS</label>
+            <label
+              htmlFor="contact-email"
+              className="font-pixel text-[10px] text-accent block mb-2"
+            >
+              ▸ EMAIL ADDRESS
+            </label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="email"
+                id="contact-email"
                 value={form.email}
                 onChange={(e) => update("email", e.target.value)}
                 className={fieldClass("email")}
@@ -145,11 +163,17 @@ export function ContactSection() {
 
           {/* Subject */}
           <div>
-            <label className="font-pixel text-[10px] text-accent block mb-2">▸ SUBJECT</label>
+            <label
+              htmlFor="contact-subject"
+              className="font-pixel text-[10px] text-accent block mb-2"
+            >
+              ▸ SUBJECT
+            </label>
             <div className="relative">
               <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="text"
+                id="contact-subject"
                 value={form.subject}
                 onChange={(e) => update("subject", e.target.value)}
                 className={fieldClass("subject")}
@@ -165,10 +189,16 @@ export function ContactSection() {
 
           {/* Message */}
           <div>
-            <label className="font-pixel text-[10px] text-accent block mb-2">▸ MESSAGE</label>
+            <label
+              htmlFor="contact-message"
+              className="font-pixel text-[10px] text-accent block mb-2"
+            >
+              ▸ MESSAGE
+            </label>
             <div className="relative">
               <MessageSquare className="absolute left-3 top-4 w-4 h-4 text-muted-foreground" />
               <textarea
+                id="contact-message"
                 value={form.message}
                 onChange={(e) => update("message", e.target.value)}
                 className={`${fieldClass("message")} min-h-[150px] resize-y pt-3`}
@@ -199,7 +229,7 @@ export function ContactSection() {
               ) : (
                 <>
                   <Send className="w-4 h-4" />
-                  SEND MESSAGE
+                  {SERVICE_ID && TEMPLATE_ID && PUBLIC_KEY ? "Send message" : "Open email app"}
                 </>
               )}
             </span>
