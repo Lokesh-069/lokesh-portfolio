@@ -1,0 +1,131 @@
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Brand } from "../components/lokeshverse/Portfolio";
+import { cases, notes, site } from "../components/lab/work";
+import Pulse from "../components/lab/Pulse";
+export const Route = createFileRoute("/$category/$slug")({
+  loader: ({ params: { category, slug } }) => {
+    const path = "/" + category + "/" + slug,
+      c = cases.find((c) => c.url === path),
+      note = category === "notes" ? notes.find((n) => n[0] === slug) : undefined;
+    if (!c && !note) throw notFound();
+    return { path, c, note };
+  },
+  head: ({ loaderData: d }) => {
+    const title = (d?.c?.name || d?.note?.[1]) + " · Lokesh Hazra",
+      content = d?.c?.summary || d?.note?.[3];
+    return {
+      meta: [
+        { title },
+        { name: "description", content },
+        { property: "og:description", content },
+        { property: "og:title", content: title },
+        { property: "og:url", content: site + d?.path },
+      ],
+      links: [{ rel: "canonical", href: site + d?.path }],
+    };
+  },
+  component: Page,
+});
+function Page() {
+  const { c, note } = Route.useLoaderData();
+  return (
+    <main className="study">
+      <div className="wrap bar">
+        <Brand />
+        <a href={"/#" + (note ? "notes" : c?.slug === "aisome" ? "research" : "projects")}>
+          ← Back
+        </a>
+      </div>
+      <article className="wrap zone">
+        <div className="eyebrow">{note?.[2] || c?.field}</div>
+        <h1>{c?.name || note?.[1]}</h1>
+        {note && (
+          <>
+            <p>{note[3]}</p>
+            <p>{note[4]}</p>
+            <a href={cases[note[5]].url}>Read the {cases[note[5]].name} case study →</a>
+          </>
+        )}
+        {c && (
+          <>
+            <p>{c.summary}</p>
+            <div className="tech">{c.stack.join(" · ")}</div>
+            <div className="buttons">
+              <a className="action" href={c.repo}>
+                GitHub ↗
+              </a>
+              {c.live && (
+                <a className="action alt" href={c.live}>
+                  View app ↗
+                </a>
+              )}
+            </div>
+            {c.slug === "robopulse" && (
+              <a href="/overview.png">
+                <img
+                  alt="RoboPulse dashboard with a 3D arm, class scores and sensor traces"
+                  src="/overview.png"
+                />
+              </a>
+            )}
+            <ol className="pipe">
+              {c.flow.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ol>
+            {c.story.map(([h, t], i) => (
+              <section key={h}>
+                <h2>{h}</h2>
+                <p>{t}</p>
+                {c.slug === "robopulse" && i === 1 && (
+                  <>
+                    <Pulse />
+                    <details>
+                      <summary>Watch the sensor replay · 19 s</summary>
+                      <video
+                        preload="none"
+                        playsInline
+                        controls
+                        src="/replay.mp4"
+                        aria-label="Silent walkthrough of the force trace and two classification errors"
+                      />
+                      <small>
+                        Event 36 reaches −1,235 at reading seven. The next two events show a front
+                        collision and an obstruction that the model confused.
+                      </small>
+                    </details>
+                  </>
+                )}
+                {c.slug === "robopulse" && i === 2 && (
+                  <a href="/performance.png">
+                    <img
+                      loading="lazy"
+                      alt="Model comparison and confusion matrix"
+                      src="/performance.png"
+                    />
+                  </a>
+                )}
+              </section>
+            ))}
+            {c.slug === "safesignal" && (
+              <a href="https://github.com/Lokesh-069/Safe-SignalV2">View V2 code ↗</a>
+            )}
+            {c.slug === "robopulse" && (
+              <small>
+                Sensor records adapted from{" "}
+                <a href="https://archive.ics.uci.edu/dataset/138/robot+execution+failures">
+                  Robot Execution Failures, UCI
+                </a>{" "}
+                · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Saved scores
+                from RoboPulse.
+              </small>
+            )}
+          </>
+        )}
+        <a className="row" href="/#projects">
+          Explore other projects →
+        </a>
+      </article>
+    </main>
+  );
+}

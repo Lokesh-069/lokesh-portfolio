@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 type Entity = { x: number; y: number; type: "cube" | "obstacle" };
 const W = 16,
-  H = 10,
-  CELL = 40;
+  H = 10;
 
 export function MiniGame({ onComplete }: { onComplete: () => void }) {
   const [player, setPlayer] = useState({ x: 1, y: 1 });
@@ -16,16 +15,19 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
   // spawn
   useEffect(() => {
     const ents: Entity[] = [];
+    const free = Array.from({ length: W * H }, (_, i) => i).filter((i) => i !== 1 + W);
+    function cell() {
+      const i = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+      return { x: i % W, y: Math.floor(i / W) };
+    }
     for (let i = 0; i < 12; i++)
       ents.push({
-        x: Math.floor(Math.random() * W),
-        y: Math.floor(Math.random() * H),
+        ...cell(),
         type: "cube",
       });
     for (let i = 0; i < 6; i++)
       ents.push({
-        x: Math.floor(Math.random() * W),
-        y: Math.floor(Math.random() * H),
+        ...cell(),
         type: "obstacle",
       });
     setEntities(ents);
@@ -44,6 +46,7 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
   // input
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
+      if (e.key.startsWith("Arrow")) e.preventDefault();
       keys.current.add(e.key.toLowerCase());
     };
     const up = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
@@ -72,35 +75,30 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
     return () => clearInterval(id);
   }, []);
 
-  // collisions
+  // A key that stays down at the edge should not register additional hits.
   useEffect(() => {
-    setEntities((ents) => {
-      const next: Entity[] = [];
-      for (const e of ents) {
-        if (e.x === player.x && e.y === player.y) {
-          if (e.type === "cube") {
-            setScore((s) => s + 1);
-            continue;
-          } else {
-            setHit(true);
-            setTimeout(() => setHit(false), 200);
-            setTime((t) => Math.max(0, t - 2));
-          }
-        }
-        next.push(e);
-      }
-      return next;
-    });
-  }, [player]);
-
+    const found = entities.find((e) => e.x === player.x && e.y === player.y);
+    if (!found) return;
+    setEntities((prev) => prev.filter((e) => e !== found));
+    if (found.type === "cube") setScore((v) => v + 1);
+    else {
+      setTime((v) => Math.max(0, v - 2));
+      setHit(true);
+      setTimeout(() => setHit(false), 200);
+    }
+  }, [player, entities]);
   useEffect(() => {
-    if (entities.length > 0 && entities.every((e) => e.type === "obstacle")) onComplete();
-  }, [entities, onComplete]);
-
+    if (score === 12) onComplete();
+  }, [score, onComplete]);
+  const move = (dx: number, dy: number) =>
+    setPlayer((p) => ({
+      x: Math.min(W - 1, Math.max(0, p.x + dx)),
+      y: Math.min(H - 1, Math.max(0, p.y + dy)),
+    }));
   const progress = ((30 - time) / 30) * 100;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background starfield">
+    <div className="arcade fixed inset-0 z-50 flex flex-col items-center justify-center bg-background starfield">
       <div className="mb-4 flex w-full max-w-3xl items-center justify-between px-4">
         <div className="font-pixel text-xs text-foreground text-shadow-block">
           ENERGY: <span className="text-accent">{score}</span>
@@ -120,10 +118,12 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
       <div
         className={`relative pixel-border bg-night-2 ${hit ? "animate-pulse" : ""}`}
         style={{
-          width: W * CELL,
-          height: H * CELL,
-          background:
-            "repeating-linear-gradient(0deg, oklch(0.18 0.06 270), oklch(0.18 0.06 270) 39px, oklch(0.22 0.06 270) 40px), repeating-linear-gradient(90deg, oklch(0.18 0.06 270), oklch(0.18 0.06 270) 39px, oklch(0.22 0.06 270) 40px)",
+          width: "min(95vw,6100%,81dvh)",
+          aspectRatio: "16/10",
+
+          backgroundSize: "6.25% 10%",
+          backgroundImage:
+            "repeating-linear-gradient(0deg, oklch(0.18 0.06 270), oklch(0.18 0.06 270) 97%, oklch(0.22 0.06 270) 100%), repeating-linear-gradient(90deg, oklch(0.18 0.06 270), oklch(0.18 0.06 270) 97%, oklch(0.22 0.06 270) 100%)",
         }}
       >
         {entities.map((e, i) => (
@@ -131,10 +131,10 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
             key={i}
             className={`absolute ${e.type === "cube" ? "shadow-glow" : ""}`}
             style={{
-              left: e.x * CELL + 4,
-              top: e.y * CELL + 4,
-              width: CELL - 8,
-              height: CELL - 8,
+              left: e.x * 6.25 + 0.625 + "%",
+              top: e.y * 10 + 1 + "%",
+              width: "5%",
+              height: "8%",
               background: e.type === "cube" ? "var(--cyan-glow)" : "var(--destructive)",
               border: "3px solid rgba(0,0,0,0.6)",
               boxShadow:
@@ -147,10 +147,10 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
         <div
           className="absolute transition-all duration-100"
           style={{
-            left: player.x * CELL + 4,
-            top: player.y * CELL + 4,
-            width: CELL - 8,
-            height: CELL - 8,
+            left: player.x * 6.25 + 0.625 + "%",
+            top: player.y * 10 + 1 + "%",
+            width: "5%",
+            height: "8%",
             background: "var(--accent)",
             border: "3px solid rgba(0,0,0,0.7)",
             boxShadow:
@@ -162,9 +162,21 @@ export function MiniGame({ onComplete }: { onComplete: () => void }) {
         </div>
       </div>
 
+      <div className="arrows">
+        {[
+          ["←", -1, 0],
+          ["↑", 0, -1],
+          ["↓", 0, 1],
+          ["→", 1, 0],
+        ].map(([key, x, y]) => (
+          <button key={key} onClick={() => move(+x, +y)}>
+            {key}
+          </button>
+        ))}
+      </div>
       <p className="mt-4 font-display text-lg text-muted-foreground">
-        Use <kbd className="pixel-border bg-muted px-2 py-0.5 text-xs">WASD</kbd> to move. Collect
-        cyan cubes. Avoid red.
+        Tap arrows or use <kbd className="pixel-border bg-muted px-2 py-0.5 text-xs">WASD</kbd> to
+        move. Collect cyan cubes. Avoid red.
       </p>
     </div>
   );

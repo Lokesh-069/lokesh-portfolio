@@ -1,0 +1,15 @@
+# LokeshVerse
+
+Lokesh Hazra’s pixel-art portfolio. The default page works without WebGL. Rotate island loads the Three.js model on demand. Play opens the original world and energy collection game. The arrow buttons work on touch screens. Use Ctrl/Command + K for quick travel.
+
+## Development
+
+Use Node 22.18 or newer. Install with `npm ci`, then run `npm run dev`. Check with `npx tsc --noEmit`, `node --test tests/*.test.mjs` and `npm run build`. TanStack generates eight pages under `dist/client`. Keep the Vercel output directory and the existing environment settings. Route lists live in vite.config.ts and public/sitemap.xml. Update the site URL in work.ts, robots.txt and sitemap.xml when changing domains.
+
+## Data and services
+
+- Case studies, notes, project links and skills live in src/components/lab/work.ts. The certificate index is in HallOfKnowledge.tsx.
+- Recorded sensor values in events.json are six selected events from [Robot Execution Failures, UCI](https://archive.ics.uci.edu/dataset/138/robot+execution+failures), LP1, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Saved validation predictions, scores and dashboard screenshots come from [RoboPulse](https://github.com/Lokesh-069/RoboPulse). The replay shows a fixed held-out result for each complete event. No model runs in the browser.
+- Public GitHub activity falls back to a profile link. The contact form uses the existing VITE_EMAILJS settings and opens an email draft if any are absent.
+- The guide ranks local project passages and links to sources. Optional AI summaries require a Vercel server function and an operator-configured HTTPS chat-completions endpoint. Only enable VITE_ENABLE_GUIDE_API=true after setting GUIDE_ENDPOINT, GUIDE_MODEL and GUIDE_API_KEY on the server. Keep the key private. The function limits requests per instance. Set a provider budget and a deployment-wide rate limit before enabling. With the default settings, questions stay on the device.
+- Fonts are self-hosted with licences in public/fonts.

@@ -347,9 +347,9 @@ function CameraRig({ intro }: { intro: boolean }) {
 export function VoxelWorld({ intro = false }: { intro?: boolean }) {
   return (
     <Canvas
-      shadows
+      shadows={window.innerWidth > 760}
       camera={{ position: [0, 9, 16], fov: 55 }}
-      dpr={[1, 2]}
+      dpr={[1, 1.25]}
       gl={{ antialias: true }}
     >
       <color attach="background" args={["#0c0a1f"]} />

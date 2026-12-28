@@ -3,6 +3,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 export default defineConfig({
   vite: {
     base: "/",
+    preview: { host: "127.0.0.1" },
   },
 
   tanstackStart: {
@@ -11,12 +12,19 @@ export default defineConfig({
     },
     prerender: {
       enabled: true,
-      crawlLinks: true,
+      crawlLinks: false,
     },
     pages: [
       {
         path: "/",
       },
+      { path: "/projects/robopulse" },
+      { path: "/projects/safesignal" },
+      { path: "/projects/pramaanx" },
+      { path: "/research/aisome" },
+      { path: "/notes/the-seventh-reading" },
+      { path: "/notes/two-errors" },
+      { path: "/notes/gesture-timing" },
     ],
   },
 });

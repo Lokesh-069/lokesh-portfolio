@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lokesh-portfolio-sable.vercel.app/sitemap.xml
