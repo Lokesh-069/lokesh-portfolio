@@ -49,7 +49,7 @@ function Index() {
     <main className="relative min-h-screen bg-background text-foreground">
       <AnimatePresence mode="wait">
         {stage === "intro" && (
-          <motion.div key="intro" exit={{ opacity: 0, scale: 1.05 }} transition={{ duration: 0.6 }}>
+          <motion.div key="intro" exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
             <Intro onStart={() => setStage("game")} onSkipGame={() => setStage("portfolio")} />
           </motion.div>
         )}

@@ -1,0 +1,362 @@
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  isolation: isolate;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #f1faff;
+  background: #070824;
+  font: 12px/1.25 var(--font-pixel);
+}
+.gate .pf-moon {
+  display: block;
+}
+.gate .pf-stars {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(transparent 4%, #0002 9% 31%, #000 43%);
+}
+.gate-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: absolute;
+  left: 3%;
+  top: 3%;
+}
+.gate-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  text-align: center;
+  padding: 54px 0 38px;
+  gap: clamp(16px, 4dvh, 58px);
+}
+.gate h1 {
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
+  font: min(7.6vw, 7.6dvh, 94px)/1.3 var(--font-pixel);
+  text-shadow:
+    0 0.08em #a5b9e8,
+    0 0.16em #4f4c9e,
+    0 0.24em #0b1139,
+    0 0 0.48em #7980ff88;
+}
+.gate h1 span {
+  color: #53f6fa;
+  text-shadow:
+    0 0.08em #0cc8d0,
+    0 0.16em #14789c,
+    0 0.24em #0b1139,
+    0 0 0.45em #00dcfc75;
+}
+.gate header p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  margin-top: clamp(12px, 2.6dvh, 32px);
+  color: #d6dcff;
+  font: clamp(17px, min(5vw, 3.6dvh), 37px)/1.1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.gate header b {
+  font: 0.55em sans-serif;
+  color: #ffcf59;
+}
+.gate-art {
+  position: relative;
+  width: min(67vw, 86dvh, 960px);
+  aspect-ratio: 240 / 128;
+  background: radial-gradient(ellipse at 50% 44%, #9831ff4d, transparent 54%);
+}
+.gate-art > svg:first-child {
+  width: 100%;
+  height: 100%;
+}
+.gate-art .pf-bot,
+.gate-art .pf-crystal {
+  position: absolute;
+  width: 10%;
+  bottom: 50%;
+  left: 22.9%;
+  filter: drop-shadow(0 0 8px #00d4ff88);
+}
+.gate-art .pf-crystal {
+  left: 66.9%;
+  bottom: 54%;
+  filter: drop-shadow(0 0 10px #ff9b10ad);
+}
+.gate-light {
+  filter: drop-shadow(0 0 5px #ce47ff);
+}
+.gate-flame {
+  filter: drop-shadow(0 0 4px #ff821d);
+}
+.gate-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 60px;
+}
+.gate-actions button {
+  border: 3px solid #616695;
+  background: #141938;
+  box-shadow:
+    inset 0 3px #343859,
+    inset 0 -4px #070a25,
+    4px 4px #03051e;
+  min-height: 60px;
+  width: clamp(222px, 21vw, 300px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(10px, 0.85vw, 14px);
+  white-space: nowrap;
+}
+.gate-actions .lv-start {
+  border-color: #73ffff;
+  color: #031129;
+  background: #26dce6;
+  box-shadow:
+    inset 0 -4px #04a1b3,
+    4px 4px #03051e;
+}
+.gate-actions button:focus-visible {
+  outline: 3px solid #ffe265;
+  outline-offset: 5px;
+}
+.gate-actions button:active {
+  translate: 0 3px;
+}
+.gate-load {
+  font-size: 10px;
+  color: #abfaff;
+}
+.gate-load i {
+  display: block;
+  margin: 12px auto 0;
+  background: repeating-linear-gradient(90deg, #38eeff 0 11px, transparent 11px 15px);
+  height: 8px;
+  width: 146px;
+}
+@media (hover: hover) {
+  .gate-actions button:hover {
+    filter: brightness(1.18);
+    border-color: #b9f7ff;
+    translate: 0 -3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gate-art {
+    animation: gate-emerge 0.65s ease-out both;
+  }
+  .gate-light {
+    animation:
+      gate-open 0.84s ease-out both,
+      gate-pulse 3s 1s ease-in-out infinite alternate;
+  }
+  .gate-art .pf-bot {
+    animation: gate-land 0.7s 0.14s ease-out both;
+  }
+  .gate-art .pf-crystal {
+    animation: pf-bob 2.1s ease-in-out infinite;
+  }
+  .gate-spark {
+    animation: gate-float 2.1s linear infinite;
+  }
+  .gate-water {
+    animation: gate-fall 1.65s steps(15) infinite;
+  }
+  .gate-flame {
+    animation: gate-pulse 0.55s steps(3) alternate infinite;
+  }
+  .gate-actions button {
+    transition:
+      translate 0.16s,
+      filter 0.16s,
+      border-color 0.16s;
+  }
+  .gate-load i {
+    animation: gate-load 1.2s steps(10) infinite;
+  }
+}
+@keyframes gate-emerge {
+  from {
+    translate: 0 6%;
+    opacity: 0.15;
+  }
+}
+@keyframes gate-land {
+  from {
+    translate: -60% -80%;
+    opacity: 0;
+  }
+  56%,
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  76% {
+    translate: 0 -12%;
+  }
+}
+@keyframes gate-open {
+  from {
+    opacity: 0;
+  }
+  65% {
+    opacity: 1;
+    filter: brightness(1.75) drop-shadow(0 0 10px #ce47ff);
+  }
+}
+@keyframes gate-pulse {
+  to {
+    opacity: 0.78;
+  }
+}
+@keyframes gate-float {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px);
+  }
+}
+@keyframes gate-fall {
+  from {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+@keyframes gate-load {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  .gate-art {
+    width: min(98vw, 78dvh);
+  }
+  .gate .pf-isle {
+    opacity: 0.38;
+  }
+  .gate .pf-left {
+    top: 18%;
+    left: -6%;
+  }
+  .gate .pf-right {
+    top: 66%;
+    right: -6%;
+  }
+  .gate .pf-moon {
+    top: 4%;
+    right: 6%;
+    width: clamp(30px, 8vw, 60px);
+  }
+}
+@media (max-width: 720px) {
+  .gate-brand {
+    font-size: 10px;
+    left: 5%;
+    gap: 8px;
+  }
+  .gate-brand img {
+    width: 26px;
+  }
+  .gate header p {
+    letter-spacing: 0.025em;
+  }
+}
+@media (max-width: 555px) {
+  .gate-stage {
+    gap: clamp(12px, 4.2dvh, 48px);
+    padding: 66px 0 36px;
+  }
+  .gate-actions {
+    flex-direction: column;
+    gap: 15px;
+    min-height: 119px;
+  }
+  .gate-actions button {
+    width: min(79vw, 290px);
+    min-height: 52px;
+    font-size: 11px;
+  }
+  .gate .pf-isle {
+    opacity: 0.25;
+    top: 68%;
+    width: 24vw;
+  }
+  .gate .pf-left {
+    top: 10%;
+  }
+}
+@media (max-height: 610px) and (orientation: landscape) {
+  .gate-brand {
+    font-size: 8px;
+    top: 12px;
+    gap: 7px;
+  }
+  .gate-brand img {
+    width: 20px;
+  }
+  .gate-stage {
+    padding: 24px 0 12px;
+    gap: 2dvh;
+  }
+  .gate h1 {
+    font-size: 7.1dvh;
+  }
+  .gate header p {
+    margin-top: 2dvh;
+    font-size: clamp(15px, 4.2dvh, 21px);
+  }
+  .gate .pf-moon {
+    top: 5%;
+    right: 6%;
+    width: 9dvh;
+  }
+  .gate-actions {
+    flex-direction: row;
+    gap: 14px;
+    min-height: 44px;
+  }
+  .gate-actions button {
+    font-size: 9px;
+    min-height: 44px;
+    width: clamp(160px, 44vw, 230px);
+  }
+}
+@media (max-height: 610px) and (orientation: landscape) and (max-width: 560px) {
+  .gate-brand {
+    font-size: 0;
+  }
+  .gate-actions button {
+    font-size: 8px;
+    gap: 6px;
+  }
+  .gate-art {
+    width: min(75vw, 78dvh);
+  }
+}

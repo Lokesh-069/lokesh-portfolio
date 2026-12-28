@@ -1,5 +1,6 @@
 @import "./interactions.css";
 @import "./pathfinder.css";
+@import "./portal.css";
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -158,8 +159,6 @@
 @font-face{font-family:"Press Start 2P";src:url(/fonts/press-start-2p-latin-400-normal.woff2);font-display:swap}
 @font-face{font-family:VT323;src:url(/fonts/vt323-latin-400-normal.woff2);font-display:swap}
 :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-.world-title{font-size:min(8vw,36px)}
-@media(min-width:768px){.world-title{font-size:min(8vw,72px)}}
 /* Keep the animated blocks visible at the edges without obscuring the player's name. */
 .hero-cubes {
   mask-image: linear-gradient(to right, black, #0002 24%, #0002 76%, black);

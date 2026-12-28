@@ -111,16 +111,18 @@ export function Sky() {
       </svg>
       <Island side="pf-left" />
       <Island side="pf-right" />
-      {Array.from({ length: 26 }, (_, i) => (
-        <i
-          key={i}
-          style={{
-            left: ((i * 37 + 5) % 100) + "%",
-            top: ((i * 17 + 8) % 95) + "%",
-            animationDelay: -i * 0.47 + "s",
-          }}
-        />
-      ))}
+      <div className="pf-stars">
+        {Array.from({ length: 26 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: ((i * 37 + 5) % 100) + "%",
+              top: ((i * 17 + 8) % 95) + "%",
+              animationDelay: -i * 0.47 + "s",
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }
