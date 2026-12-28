@@ -15,14 +15,9 @@ export function Intro({ onStart, onSkipGame }: { onStart: () => void; onSkipGame
         LokeshVerse
       </div>
       <div className="gate-stage">
-        <header>
-          <h1 id="gate-title">
-            Lokesh <span>Hazra</span>
-          </h1>
-          <p>
-            AI <b>✦</b> Machine Learning <b>✦</b> Robotics
-          </p>
-        </header>
+        <h1 id="gate-title">
+          Lokesh <span>Hazra</span>
+        </h1>
         <PortalIsland />
         <div className="gate-actions">
           {ready ? (

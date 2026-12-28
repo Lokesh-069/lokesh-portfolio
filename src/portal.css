@@ -53,21 +53,6 @@
     0 0.24em #0b1139,
     0 0 0.45em #00dcfc75;
 }
-.gate header p {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55em;
-  margin-top: clamp(12px, 2.6dvh, 32px);
-  color: #d6dcff;
-  font: clamp(17px, min(5vw, 3.6dvh), 37px)/1.1 var(--font-display);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.gate header b {
-  font: 0.55em sans-serif;
-  color: #ffcf59;
-}
 .gate-art {
   position: relative;
   width: min(67vw, 86dvh, 960px);
@@ -284,9 +269,6 @@
   .gate-brand img {
     width: 26px;
   }
-  .gate header p {
-    letter-spacing: 0.025em;
-  }
 }
 @media (max-width: 555px) {
   .gate-stage {
@@ -327,10 +309,6 @@
   }
   .gate h1 {
     font-size: 7.1dvh;
-  }
-  .gate header p {
-    margin-top: 2dvh;
-    font-size: clamp(15px, 4.2dvh, 21px);
   }
   .gate .pf-moon {
     top: 5%;
