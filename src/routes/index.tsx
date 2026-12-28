@@ -34,12 +34,17 @@ function Index() {
   // A link from a case study or a saved bookmark should land inside the world.
   useEffect(() => {
     function enter() {
-      if (window.location.hash) setStage("portfolio");
+      if (window.location.hash === "#pathfinder") setStage("game");
+      else if (window.location.hash) setStage("portfolio");
     }
     enter();
     window.addEventListener("hashchange", enter);
     return () => window.removeEventListener("hashchange", enter);
   }, []);
+  const finish = () => {
+    if (window.location.hash === "#pathfinder") window.history.replaceState(null, "", "/");
+    setStage("portfolio");
+  };
   return (
     <main className="relative min-h-screen bg-background text-foreground">
       <AnimatePresence mode="wait">
@@ -55,7 +60,7 @@ function Index() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <MiniGame onComplete={() => setStage("portfolio")} />
+            <MiniGame onComplete={finish} />
           </motion.div>
         )}
         {stage === "portfolio" && (

@@ -4,7 +4,7 @@ import { links, notes, resume, github, linkedin } from "./work";
 const destinations = [
   ...links.map(([title, id]) => [title, "#" + id]),
   ["Download résumé", resume],
-  ["Play LokeshVerse", "play"],
+  ["Play AI Pathfinder", "play"],
   ["GitHub", github],
   ["LinkedIn", linkedin],
   ...projects.map((p) => [p.name, p.url ?? p.github]),
