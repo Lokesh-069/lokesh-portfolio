@@ -1,198 +1,143 @@
-// import { useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
+import { advance, pathPoint, restPoint, turnAfterTravel, viewport } from "./creeperMotion";
 
-// /**
-//  * A pixel-art Creeper that wanders across the viewport in a sine-wave pattern
-//  * as the user scrolls down the page.
-//  */
-// export function ScrollCreeper() {
-//   const [scroll, setScroll] = useState(0);
-//   const [vw, setVw] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
-//   const [vh, setVh] = useState(typeof window !== "undefined" ? window.innerHeight : 768);
-
-//   useEffect(() => {
-//     const onScroll = () => setScroll(window.scrollY);
-//     const onResize = () => {
-//       setVw(window.innerWidth);
-//       setVh(window.innerHeight);
-//     };
-//     window.addEventListener("scroll", onScroll, { passive: true });
-//     window.addEventListener("resize", onResize);
-//     onScroll();
-//     return () => {
-//       window.removeEventListener("scroll", onScroll);
-//       window.removeEventListener("resize", onResize);
-//     };
-//   }, []);
-
-//   // Pattern: horizontal sine wave across viewport, vertical bob, scroll-driven rotation
-//   const t = scroll / 220;
-//   const margin = 80;
-//   const x = margin + ((Math.sin(t) + 1) / 2) * Math.max(0, vw - margin * 2 - 64);
-//   const y = vh * 0.55 + Math.sin(t * 1.7) * (vh * 0.28);
-//   const rot = Math.sin(t * 0.8) * 14;
-//   // Facing direction follows horizontal velocity
-//   const facing = Math.cos(t) >= 0 ? 1 : -1;
-//   // Walk-cycle hop
-//   const hop = Math.abs(Math.sin(scroll / 28)) * -6;
-
-//   return (
-//     <div
-//       aria-hidden
-//       className="pointer-events-none fixed left-0 top-0 z-20 will-change-transform"
-//       style={{
-//         transform: `translate3d(${x}px, ${y + hop}px, 0) rotate(${rot}deg) scaleX(${facing})`,
-//         transition: "transform 80ms linear",
-//       }}
-//     >
-//       <CreeperSVG />
-//     </div>
-//   );
-// }
-
-// function CreeperSVG() {
-//   // 16x16 pixel creeper rendered as crisp SVG rects
-//   const G = "#5ab552"; // creeper green
-//   const D = "#3a8f3a"; // darker green
-//   const L = "#7ad06d"; // light green
-//   const K = "#0a0a0a"; // black (face + outline)
-//   // grid: row of 16 chars each — '.' empty, 'g' green, 'd' dark, 'l' light, 'k' black
-//   const map = [
-//     "ggggggggggggggdd",
-//     "gldlgdgldlglgddd",
-//     "glddggldgdglgddd",
-//     "ggdkkggggkkdgddd",
-//     "ggdkkggggkkdgddd",
-//     "gggggkkkkggggddd",
-//     "ggggkkkkkkggggdd",
-//     "ggggkkggkkggggdd",
-//     "ggggkkggkkggggdd",
-//     "ggggkkkkkkggggdd",
-//     "gggggggggggggddd",
-//     "gggggggggggggddd",
-//     "ggddggggggggdddd",
-//     "gdddggggggggdddd",
-//     "gdddggggggggdddd",
-//     "ggddggggggggdddd",
-//   ];
-//   const colorOf: Record<string, string | null> = { g: G, d: D, l: L, k: K, ".": null };
-//   const size = 4; // px per cell -> 64x64 svg
-//   return (
-//     <svg
-//       width={64}
-//       height={64}
-//       viewBox="0 0 64 64"
-//       shapeRendering="crispEdges"
-//       style={{ filter: "drop-shadow(2px 3px 0 rgba(0,0,0,0.6))" }}
-//     >
-//       {map.flatMap((row, y) =>
-//         row.split("").map((c, x) => {
-//           const fill = colorOf[c];
-//           if (!fill) return null;
-//           return <rect key={`${x}-${y}`} x={x * size} y={y * size} width={size} height={size} fill={fill} />;
-//         })
-//       )}
-//     </svg>
-//   );
-// }
-import { useEffect, useState } from "react";
-
-/**
- * A pixel-art Creeper that wanders across the viewport in a sine-wave pattern
- * as the user scrolls down the page, with spawn and Minecraft-style blast effects.
- */
 export function ScrollCreeper() {
-  const [scroll, setScroll] = useState(0);
-  const [vw, setVw] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
-  const [vh, setVh] = useState(typeof window !== "undefined" ? window.innerHeight : 768);
-  const [maxScroll, setMaxScroll] = useState(0);
-  const [moving, setMoving] = useState(false);
+  const sprite = useRef<HTMLDivElement>(null);
+  const [burst, setBurst] = useState<{ x: number; y: number; progress: number } | null>(null);
 
   useEffect(() => {
-    let idle: number;
-    const onScroll = () => {
-      setMoving(true);
-      window.clearTimeout(idle);
-      idle = window.setTimeout(() => setMoving(false), 400);
-      setScroll(window.scrollY);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setMaxScroll(max);
-    };
-    const onResize = () => {
-      setVw(window.innerWidth);
-      setVh(window.innerHeight);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setMaxScroll(max);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize);
-    onScroll();
+    const el = sprite.current!;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let bounds = viewport(innerWidth, innerHeight);
+    let position = pathPoint(bounds, scrollY);
+    let last = 0,
+      frame = 0;
+    let restTimer: number | undefined;
+    let resting = false;
+    let lastScroll = scrollY;
+    function follow() {
+      // Ignore elastic overscroll while the document is at a boundary.
+      const scroll = Math.max(
+        0,
+        Math.min(scrollY, document.documentElement.scrollHeight - innerHeight),
+      );
+      if (restTimer !== undefined && lastScroll === scroll) return;
+      lastScroll = scroll;
+      resting = false;
+      clearTimeout(restTimer);
+      restTimer = window.setTimeout(() => {
+        resting = true;
+        wake();
+      }, 700);
+      wake();
+    }
+    let facing = { direction: 1, extreme: position.x };
+    let stride = 0;
+    let distance = 0;
+    // Run the blast on a clock. A single jump to the footer must play it once.
+    const fuseMs = 430,
+      burstMs = 700;
+    let endTime: number | undefined;
+
+    function wake() {
+      if (!frame) frame = requestAnimationFrame(tick);
+    }
+    function tick(now: number) {
+      frame = 0;
+      const dt = last ? now - last : 16;
+      last = now;
+      const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      const scroll = Math.min(max, Math.max(0, scrollY));
+      const remaining = max - scroll;
+      const { size, left, right, top, bottom } = bounds;
+      const paused = reduced.matches;
+      if (remaining > 100 || paused) {
+        if (endTime !== undefined) setBurst(null);
+        endTime = undefined;
+      }
+      if (!paused && max > 0 && remaining <= 3 && endTime === undefined) {
+        endTime = now;
+      }
+      const age = endTime === undefined ? 0 : now - endTime;
+      const target = paused
+        ? { x: left, y: (top + bottom) / 2 }
+        : resting
+          ? restPoint(bounds, position)
+          : pathPoint(bounds, scroll);
+      const old = position;
+      if (paused) position = target;
+      else if (endTime === undefined) position = advance(position, target, dt);
+      position.x = Math.max(left, Math.min(right, position.x));
+      position.y = Math.max(top, Math.min(bottom, position.y));
+      const dx = position.x - old.x,
+        dy = position.y - old.y;
+      facing = turnAfterTravel(facing, position.x);
+      const step = Math.hypot(dx, dy);
+      distance += step;
+      const walking = paused ? 0 : Math.min(1, (step / Math.max(1, dt)) * 2);
+      stride += (walking - stride) * (1 - Math.exp(-dt / 80));
+      if ((step === 0 && stride < 0.02) || paused) stride = 0;
+      const hop = Math.abs(Math.sin(distance / 23)) * stride * 5;
+      const settled = step === 0 && resting && endTime === undefined;
+      if (settled) facing = { direction: position.x <= left ? 1 : -1, extreme: position.x };
+      const burstProgress = (age - fuseMs) / burstMs;
+      const spent = burstProgress >= 1;
+      let motion = settled ? "idle" : "walk";
+      if (paused) motion = "still";
+      else if (spent) motion = "spent";
+      else if (burstProgress >= 0) motion = "burst";
+      else if (endTime !== undefined) motion = "charge";
+      el.dataset.motion = motion;
+      const spawn = Math.min(1, scroll / 180);
+      const charge = Math.min(1, age / fuseMs);
+      if (spent) setBurst(null);
+      else if (burstProgress >= 0) {
+        setBurst({ x: position.x, y: position.y, progress: burstProgress });
+      }
+      el.style.opacity = String(burstProgress >= 0 ? 0 : spawn);
+      el.style.filter = charge ? `brightness(${1 + charge * 1.5})` : "";
+      // Whole physical pixels keep the face stable on both Retina and standard screens.
+      const dpr = window.devicePixelRatio || 1;
+      const x = Math.round(position.x * dpr) / dpr;
+      const y = Math.round((position.y - hop) * dpr) / dpr;
+      el.style.transform = `translate3d(${x - 32}px, ${y - 32}px, 0) scale(${(size / 64) * (0.5 + 0.5 * spawn) * (1 + 0.23 * charge)})`;
+      el.dataset.facing = facing.direction === 1 ? "right" : "left";
+      if (
+        endTime !== undefined
+          ? !spent
+          : position.x !== target.x || position.y !== target.y || step > 0 || stride > 0
+      )
+        wake();
+    }
+    function resize() {
+      bounds = viewport(innerWidth, innerHeight);
+      wake();
+    }
+    const observer = new ResizeObserver(resize);
+    observer.observe(document.body);
+    window.addEventListener("scroll", follow, { passive: true });
+    window.addEventListener("resize", resize);
+    reduced.addEventListener("change", wake);
+    follow();
     return () => {
-      window.clearTimeout(idle);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      clearTimeout(restTimer);
+      window.removeEventListener("scroll", follow);
+      window.removeEventListener("resize", resize);
+      reduced.removeEventListener("change", wake);
     };
   }, []);
 
-  // Spawn effect: fade in + scale up during first ~300px of scroll
-  const spawnProgress = Math.min(scroll / 300, 1);
-  const spawnScale = 0.3 + spawnProgress * 0.7;
-  const spawnOpacity = spawnProgress;
-
-  // Blast effect: trigger when near bottom (~150px from end)
-  const scrollProgress = maxScroll > 0 ? scroll / maxScroll : 0;
-  const blastThreshold = 0.93;
-  const isBlasting = scrollProgress >= blastThreshold;
-  const blastProgress = isBlasting
-    ? Math.min((scrollProgress - blastThreshold) / (1 - blastThreshold), 1)
-    : 0;
-
-  // Pattern: horizontal sine wave across viewport, vertical bob, scroll-driven rotation
-  const t = scroll / 220;
-  const margin = 80;
-  const x = margin + ((Math.sin(t) + 1) / 2) * Math.max(0, vw - margin * 2 - 64);
-  const y = vh * 0.55 + Math.sin(t * 1.7) * (vh * 0.28);
-  const rot = Math.sin(t * 0.8) * 14;
-
-  // Facing direction follows horizontal velocity
-  const facing = Math.cos(t) >= 0 ? 1 : -1;
-
-  // Walk-cycle hop (stop hopping when blasting)
-  const hop = isBlasting ? 0 : Math.abs(Math.sin(scroll / 28)) * -6;
-
-  // Minecraft blast stages:
-  // 0.0 - 0.3: Creeper flashes white (warning)
-  // 0.3 - 0.5: Expansion begins
-  // 0.5 - 1.0: Full explosion with particles
-  const flashProgress = Math.min(blastProgress / 0.3, 1);
-  const expandProgress = blastProgress > 0.3 ? Math.min((blastProgress - 0.3) / 0.2, 1) : 0;
-  const explodeProgress = blastProgress > 0.5 ? (blastProgress - 0.5) / 0.5 : 0;
-
-  // Flash effect: rapid white flashing
-  const flashIntensity = flashProgress * Math.sin(blastProgress * 50);
-
-  // Expansion: slight scale up before explosion
-  const expandScale = 1 + expandProgress * 0.3;
-
-  // Final explosion: creeper disappears, particles fly
-  const creeperOpacity = explodeProgress > 0 ? 1 - explodeProgress : 1;
-
   return (
-    <>
-      <div
-        aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-20 will-change-transform"
-        style={{
-          transform: `translate3d(${x}px, ${y + hop}px, 0) rotate(${rot}deg) scaleX(${facing}) scale(${spawnScale * expandScale})`,
-          opacity: moving || isBlasting ? spawnOpacity * creeperOpacity : 0,
-          transition: isBlasting ? "none" : "transform 80ms linear, opacity 240ms ease",
-        }}
-      >
-        <CreeperSVG flashIntensity={flashIntensity} />
+    <div className="pointer-events-none fixed inset-0 z-20 overflow-hidden" aria-hidden="true">
+      <div ref={sprite} className="creeper absolute left-0 top-0 opacity-0 will-change-transform">
+        <div className="creeper-body">
+          <CreeperSVG />
+        </div>
       </div>
-
-      {/* Minecraft-style explosion particles */}
-      {explodeProgress > 0 && <MinecraftExplosion x={x} y={y + hop} progress={explodeProgress} />}
-    </>
+      {burst && <MinecraftExplosion {...burst} />}
+    </div>
   );
 }
 
@@ -263,9 +208,9 @@ function MinecraftExplosion({ x, y, progress }: { x: number; y: number; progress
 
   return (
     <div
-      className="pointer-events-none fixed left-0 top-0 z-30"
+      className="creeper-burst pointer-events-none absolute left-0 top-0"
       style={{
-        transform: `translate3d(${x + 32}px, ${y + 32}px, 0)`,
+        transform: `translate3d(${x}px, ${y}px, 0) scale(var(--burst-size, 1))`,
       }}
     >
       {/* Shockwave rings */}
@@ -357,23 +302,12 @@ function MinecraftExplosion({ x, y, progress }: { x: number; y: number; progress
   );
 }
 
-function CreeperSVG({ flashIntensity }: { flashIntensity: number }) {
+const CreeperSVG = memo(function CreeperSVG() {
   // 16x16 pixel creeper rendered as crisp SVG rects
   const G = "#5ab552"; // creeper green
   const D = "#3a8f3a"; // darker green
   const L = "#7ad06d"; // light green
   const K = "#0a0a0a"; // black (face + outline)
-
-  // Flash to white when about to explode
-  const flash = Math.abs(flashIntensity);
-  const flashedG =
-    flash > 0 ? `rgb(${90 + flash * 165}, ${181 + flash * 74}, ${82 + flash * 173})` : G;
-  const flashedD =
-    flash > 0 ? `rgb(${58 + flash * 197}, ${143 + flash * 112}, ${58 + flash * 197})` : D;
-  const flashedL =
-    flash > 0 ? `rgb(${122 + flash * 133}, ${208 + flash * 47}, ${109 + flash * 146})` : L;
-  const flashedK =
-    flash > 0 ? `rgb(${10 + flash * 245}, ${10 + flash * 245}, ${10 + flash * 245})` : K;
 
   // grid: row of 16 chars each — '.' empty, 'g' green, 'd' dark, 'l' light, 'k' black
   const map = [
@@ -396,10 +330,10 @@ function CreeperSVG({ flashIntensity }: { flashIntensity: number }) {
   ];
 
   const colorOf: Record<string, string | null> = {
-    g: flashedG,
-    d: flashedD,
-    l: flashedL,
-    k: flashedK,
+    g: G,
+    d: D,
+    l: L,
+    k: K,
     ".": null,
   };
 
@@ -412,10 +346,7 @@ function CreeperSVG({ flashIntensity }: { flashIntensity: number }) {
       viewBox="0 0 64 64"
       shapeRendering="crispEdges"
       style={{
-        filter:
-          flash > 0.3
-            ? `drop-shadow(0 0 ${flash * 15}px rgba(255,255,255,0.9)) brightness(${1 + flash * 1.5})`
-            : "drop-shadow(2px 3px 0 rgba(0,0,0,0.6))",
+        boxShadow: "2px 3px 0 rgba(0,0,0,0.6)",
       }}
     >
       {map.flatMap((row, y) =>
@@ -437,4 +368,4 @@ function CreeperSVG({ flashIntensity }: { flashIntensity: number }) {
       )}
     </svg>
   );
-}
+});
