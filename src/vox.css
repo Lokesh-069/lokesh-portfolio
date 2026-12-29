@@ -1,0 +1,501 @@
+.vox {
+  position: fixed;
+  right: clamp(10px, 2vw, 30px);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 44;
+  font: 20px/1.18 var(--font-display);
+  color: #eef6ff;
+  text-align: left;
+  --ice: #68f5f5;
+  --line: #3a416a;
+  --ink: #0c1029;
+  --mint: #70f7b4;
+}
+.vox :is(button, a, select) {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.vox button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.vox :is(button, a, input, select):focus-visible,
+.vox-hero:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.vox :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.vox :lang(bn),
+.vox :lang(hi),
+.vox:lang(hi),
+.vox:lang(bn) {
+  font:
+    15px/1.55 system-ui,
+    sans-serif;
+}
+.vox strong {
+  font: 10px/1.5 var(--font-pixel);
+  color: var(--ice);
+}
+.vox .vox-sprite,
+.vox-hero .vox-sprite {
+  width: 50px;
+  height: 50px;
+  flex: none;
+  overflow: visible;
+  filter: drop-shadow(0 2px 5px #100924);
+}
+.vox-hero {
+  flex: none;
+  align-self: center;
+}
+.vox .vox-launch {
+  position: relative;
+  background: linear-gradient(155deg, #413881, #131633 75%);
+  border-color: #585f94;
+  width: 66px;
+  height: 66px;
+  padding-bottom: 10px;
+  box-shadow:
+    inset 3px 3px #9993ff45,
+    inset -3px -3px #0005,
+    4px 4px #06071a,
+    0 0 24px #9361ff44;
+}
+.vox-launch strong {
+  position: absolute;
+  font: 9px/1 var(--font-pixel);
+  letter-spacing: 0.1em;
+  bottom: -5px;
+  color: var(--ice);
+  background: #10142d;
+  border: 2px solid #57799a;
+  padding: 4px 8px;
+}
+.vox-launch:after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  background: var(--mint);
+  box-shadow:
+    0 0 0 3px #11112d,
+    0 0 8px var(--mint);
+}
+.vox-window,
+.vox-tour {
+  width: min(395px, calc(100vw - 24px));
+  background: var(--ink);
+  border: 3px solid #434675;
+  box-shadow:
+    0 0 0 3px #06071a,
+    5px 6px #050619,
+    0 18px 70px #010219ad,
+    inset 2px 2px #858ab844;
+}
+.vox-window {
+  display: flex;
+  flex-direction: column;
+  height: min(604px, calc(100dvh - 42px));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.vox-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.vox-row button {
+  min-width: 34px;
+  min-height: 36px;
+  color: #cdd6ff;
+}
+.vox-row button svg:not(.vox-sprite) {
+  width: 18px;
+}
+.vox-row button[aria-pressed="true"],
+.vox-actions button[aria-pressed="true"] {
+  color: var(--ice);
+  background: #28345c;
+}
+.vox-window header {
+  padding: 12px 10px;
+  gap: 3px;
+  min-height: 74px;
+  background:
+    radial-gradient(ellipse at left bottom, #493683, transparent 65%),
+    linear-gradient(100deg, #2d235c, #181c44);
+  border-bottom: 2px solid #58558b;
+  box-shadow: inset 0 3px #928bff32;
+}
+.vox-name {
+  flex: 1;
+  min-width: 0;
+  margin-left: 8px;
+  display: grid;
+  gap: 3px;
+}
+.vox-name strong {
+  font: 14px/1.2 var(--font-pixel);
+  letter-spacing: 2px;
+  color: white;
+  text-shadow: 0 3px #8271d5;
+}
+.vox-name span {
+  color: #c5cdf6;
+  font-size: 18px;
+}
+.vox-location {
+  justify-content: space-between;
+  padding: 1px 14px;
+  background: #111633;
+  border-bottom: 1px solid #2d3556;
+}
+.vox-location button {
+  font-size: 17px;
+  color: var(--mint);
+}
+.vox-location select {
+  appearance: none;
+  padding: 4px 10px;
+  border: 1px solid #414973;
+  color-scheme: dark;
+  background: #111633;
+  color: #dce0ff;
+  font-size: 16px;
+  min-height: 34px;
+}
+.vox-log {
+  flex: 1;
+  min-height: 125px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 17px 15px;
+  scrollbar-color: #564884 #121534;
+  scrollbar-width: thin;
+  background: radial-gradient(ellipse at 70% 0, #37266b55, transparent 75%);
+}
+.vox-welcome p,
+.vox-answer,
+.vox-q,
+.vox-thinking {
+  border: 2px solid var(--line);
+  padding: 11px 13px;
+  background: #1a2043;
+  box-shadow: 0 3px #050820;
+  overflow-wrap: anywhere;
+}
+.vox-welcome p,
+.vox-answer {
+  border-left: 3px solid #ab8fff;
+}
+.vox-q {
+  background: #193853;
+  border-color: #286283;
+  color: #bfffff;
+  width: fit-content;
+  max-width: 90%;
+  margin: 12px 0 12px auto;
+  padding: 7px 11px;
+}
+.vox-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 17px 0;
+}
+.vox-modes button {
+  --tint: var(--ice);
+  background: linear-gradient(#1e2849, #121a3b);
+  border: 2px solid #414e77;
+  box-shadow:
+    inset 0 2px #60719a55,
+    0 3px #05071e;
+  padding: 13px 5px;
+  min-height: 77px;
+  flex-direction: column;
+  line-height: 1;
+}
+.vox-modes button:nth-child(2) {
+  --tint: var(--gold);
+}
+.vox-modes button:nth-child(3) {
+  --tint: #c29aff;
+}
+.vox-modes button:nth-child(4) {
+  --tint: var(--mint);
+}
+.vox-modes svg {
+  color: var(--tint);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tint) 28%, transparent));
+}
+.vox-line {
+  display: grid;
+}
+.vox-line > span {
+  grid-area: 1/1;
+}
+.vox-measure {
+  opacity: 0;
+  user-select: none;
+}
+.vox-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.vox-actions :is(button, a) {
+  background: #101734;
+  border: 1px solid #455884;
+  color: var(--ice);
+  padding: 6px 9px;
+  font-size: 17px;
+  line-height: 1.1;
+  min-height: 32px;
+}
+.vox-bottom {
+  border-top: 1px solid #313962;
+  background: #111633;
+  padding: 12px;
+}
+.vox-bottom .vox-chips {
+  margin: 0 0 10px;
+  gap: 5px;
+}
+.vox-chips button {
+  color: #d7dfff;
+  background: #22294e;
+  border-color: #404873;
+  flex: auto;
+  padding: 5px;
+}
+.vox form {
+  border: 2px solid #414973;
+  background: #080d23;
+  padding: 4px;
+}
+.vox form:focus-within {
+  border-color: var(--ice);
+}
+.vox form input {
+  min-width: 0;
+  flex: 1;
+  font-size: 19px;
+}
+.vox form input:focus-visible {
+  outline: none;
+}
+.vox form button.vox-send,
+.vox .vox-next {
+  background: var(--ice);
+  color: var(--ink);
+  box-shadow: inset 0 -3px #198393;
+}
+.vox-bottom :is(label, p, .vox-hint),
+.vox-answer small {
+  display: block;
+  color: #cbcdf0;
+  font-size: 16px;
+  padding-bottom: 6px;
+}
+.vox-hint button {
+  color: var(--ice);
+  text-decoration: underline;
+}
+.vox-tour {
+  padding: 12px;
+  width: min(440px, calc(100vw - 24px));
+  max-height: 45dvh;
+  overflow-y: auto;
+}
+.vox-tour .vox-row {
+  justify-content: space-between;
+}
+.vox-tour .vox-row:first-child {
+  align-items: flex-start;
+  gap: 10px;
+}
+.vox-tour p {
+  font-size: 18px;
+  margin-top: 4px;
+}
+.vox-tour .vox-row:last-child button {
+  padding: 3px 9px;
+}
+.vox-steps {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0;
+}
+.vox-steps i {
+  height: 4px;
+  flex: 1;
+  background: #393f6e;
+}
+.vox-steps i[data-lit="true"] {
+  background: var(--ice);
+}
+.vox-highlight {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  box-shadow: 0 0 32px #ffa91569;
+}
+.vox-thinking i {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: var(--ice);
+  margin: 0 2px;
+}
+.vox-gem {
+  filter: drop-shadow(0 0 2px #48fff7);
+}
+.vox-sparks {
+  opacity: 0.65;
+}
+@media (hover: hover) {
+  .vox :is(button:not(:disabled), a):hover {
+    color: white;
+    background: #343967;
+    border-color: var(--ice);
+  }
+  .vox .vox-modes button:hover {
+    border-color: var(--tint);
+    color: var(--tint);
+    translate: 0 -2px;
+  }
+  .vox-launch:hover .vox-sprite,
+  .vox-hero:hover .vox-sprite {
+    scale: 1.1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vox-sprite,
+  .vox button {
+    transition:
+      scale 0.18s,
+      translate 0.18s,
+      background-color 0.18s;
+  }
+  .vox button:active {
+    translate: 0 2px;
+  }
+  .vox-figure {
+    animation: vox-idle 3.4s steps(3) infinite;
+  }
+  .vox-eyes {
+    transform-origin: 50% 58%;
+    animation: vox-blink 4s steps(1) infinite;
+  }
+  .vox-sparks {
+    animation: vox-twinkle 2.1s steps(4) infinite;
+  }
+  .vox[data-state="thinking"] .vox-sparks,
+  .vox[data-state="listening"] .vox-gem,
+  .vox-thinking i {
+    animation: vox-twinkle 0.7s steps(4) infinite;
+  }
+  .vox-thinking i:nth-child(2) {
+    animation-delay: -0.2s;
+  }
+  .vox-thinking i:nth-child(3) {
+    animation-delay: -0.4s;
+  }
+  .vox[data-state="talking"] .vox-mouth {
+    transform-origin: 50% 63%;
+    animation: vox-talk 0.22s steps(2) infinite;
+  }
+  .vox[data-state="happy"] .vox-figure {
+    animation: vox-idle 0.48s steps(4) 3;
+  }
+}
+@keyframes vox-idle {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes vox-blink {
+  93%,
+  96% {
+    transform: scaleY(0.15);
+  }
+  98% {
+    transform: none;
+  }
+}
+@keyframes vox-twinkle {
+  50% {
+    opacity: 0.23;
+    transform: translateY(-2px);
+  }
+}
+@keyframes vox-talk {
+  50% {
+    transform: scaleY(3);
+  }
+}
+@media (max-height: 640px) {
+  .vox-window header {
+    min-height: 48px;
+    padding: 2px 8px;
+  }
+  .vox-window .vox-sprite {
+    width: 38px;
+    height: 38px;
+  }
+  .vox-bottom {
+    padding: 6px;
+  }
+  .vox-log {
+    min-height: 98px;
+    padding: 8px;
+  }
+  .vox-modes button {
+    min-height: 45px;
+    padding: 8px;
+    flex-direction: row;
+    font-size: 16px;
+  }
+  .vox-bottom .vox-chips {
+    margin-bottom: 5px;
+  }
+}
+@media (max-width: 365px) {
+  .vox-window header {
+    gap: 0;
+    padding: 7px;
+  }
+  .vox-name span {
+    font-size: 15px;
+  }
+  .vox-row button {
+    min-width: 30px;
+  }
+  .vox-chips button {
+    font-size: 16px;
+  }
+}
+
+.vox-spot {
+  position: absolute;
+  right: 76px;
+  bottom: 10px;
+  max-width: calc(100vw - 108px);
+  width: max-content;
+  background: #151d43;
+  border: 2px solid #596492;
+  box-shadow: 3px 3px #070820;
+  padding: 1px 4px 1px 10px;
+}
+.vox-spot button:first-child {
+  color: var(--ice);
+  font-size: 17px;
+}

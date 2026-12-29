@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { WorldBackdrop } from "./WorldBackdrop";
 import { notes, linkedin, resume } from "../lab/work";
 import { projects, skillLinks } from "../lab/catalog";
-import { findPassages } from "../lab/passages";
+import { Vox } from "./Vox";
+import { VoxSprite } from "./VoxSprite";
 import { Directory } from "../lab/Tools";
 import { Toaster } from "sonner";
 import { HallOfKnowledge } from "./HallOfKnowledge";
@@ -169,14 +170,6 @@ export function Portfolio() {
   const [selected, setSelected] = useState<number | null>(null);
   const detail = selected === null ? null : visibleProjects[selected];
   const [chat, setChat] = useState(false);
-  const [chatLog, setChatLog] = useState<{ from: "user" | "npc"; text: string; link?: string }[]>([
-    {
-      from: "npc",
-      text: "Hello traveler! I'm your guide in the LokeshVerse. Ask me about Lokesh!",
-    },
-  ]);
-  const [input, setInput] = useState("");
-
   // WASD / arrow scrolling
   useEffect(() => {
     let raf = 0;
@@ -223,27 +216,6 @@ export function Portfolio() {
       cancelAnimationFrame(raf);
     };
   }, []);
-
-  const ask = async (q: string) => {
-    setChatLog((l) => [...l, { from: "user", text: q }]);
-    setInput("");
-    const hit = findPassages(q)[0];
-    let reply = hit?.excerpt ?? "Try asking me about RoboPulse, AiSOME, skills or contact details.";
-    if (hit && import.meta.env.VITE_ENABLE_GUIDE_API === "true") {
-      try {
-        const r = await fetch("/api/guide", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: q }),
-          signal: AbortSignal.timeout(8000),
-        });
-        if (r.ok) reply = (await r.json()).answer || reply;
-      } catch {
-        /* The local answer stays available. */
-      }
-    }
-    setChatLog((l) => [...l, { from: "npc", text: reply, link: hit?.href }]);
-  };
 
   return (
     <div className="relative min-h-screen bg-background">
@@ -332,11 +304,16 @@ export function Portfolio() {
         </Block>
         <Block delay={0.7}>
           <div className="mt-12 bg-card/70 backdrop-blur rounded-2xl px-6 py-4 max-w-md mx-auto flex items-start gap-3 border border-primary/20 shadow-glow">
-            <div className="text-3xl animate-float-block">🧙</div>
+            <button className="vox-hero" aria-label="Open Vox guide" onClick={() => setChat(true)}>
+              <VoxSprite />
+            </button>
             <div className="text-left">
-              <div className="font-pixel text-[10px] text-accent mb-1">VILLAGER</div>
+              <div className="font-pixel text-[10px] text-accent mb-1">VOX · VILLAGER GUIDE</div>
               <p className="font-display text-base">
-                Welcome! Press{" "}
+                <button className="text-primary" onClick={() => setChat(true)}>
+                  Ask me anything about Lokesh.
+                </button>{" "}
+                Press{" "}
                 <kbd className="bg-muted px-2 py-0.5 text-xs rounded-md border border-muted-foreground/20">
                   S
                 </kbd>{" "}
@@ -435,6 +412,7 @@ export function Portfolio() {
               <Block key={p.name} delay={(i % 2) * 0.08}>
                 <button
                   aria-haspopup="dialog"
+                  data-vox-project={p.name}
                   onClick={() => setSelected(i)}
                   className="lv-inspect pixel-border bg-card p-6 text-left w-full h-full cursor-pointer flex flex-col"
                   style={{ borderLeftColor: p.color, borderLeftWidth: 8 }}
@@ -721,82 +699,7 @@ export function Portfolio() {
         </Preview>
       )}
 
-      {/* AI Villager */}
-      <button
-        onClick={() => setChat((c) => !c)}
-        className="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 z-40 pixel-border bg-card p-2 sm:p-3 hover:scale-110 transition-transform"
-        aria-expanded={chat}
-        title="Chat with villager"
-      >
-        <div className="text-3xl">🧙</div>
-      </button>
-      {chat && (
-        <div
-          className="lv-chat fixed bottom-24 right-4 sm:right-6 z-40 pixel-border bg-card w-80 max-w-[calc(100vw-2rem)] flex flex-col"
-          style={{ height: "min(420px, 75dvh)" }}
-        >
-          <div className="font-pixel text-[10px] bg-secondary text-secondary-foreground p-3 flex justify-between">
-            <span>▸ VILLAGER GUIDE</span>
-            <button onClick={() => setChat(false)}>✕</button>
-          </div>
-          {import.meta.env.VITE_ENABLE_GUIDE_API === "true" && (
-            <small>Questions go to an AI service. Keep personal details out.</small>
-          )}
-          <div
-            role="log"
-            className="flex-1 overflow-y-auto p-3 space-y-2 text-lg"
-            ref={(el) => {
-              if (el) el.scrollTop = el.scrollHeight;
-            }}
-          >
-            {chatLog.map((m, i) => (
-              <div
-                key={i}
-                className={`font-display text-lg ${m.from === "user" ? "text-right" : ""}`}
-              >
-                <div
-                  className={`inline-block px-3 py-2 pixel-border max-w-[85%] ${m.from === "user" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
-                >
-                  {m.text}
-                  {m.link && (
-                    <a className="block text-primary" href={m.link} onClick={() => setChat(false)}>
-                      Explore ↗
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="p-2 border-t border-border flex gap-1 flex-wrap">
-            {["RoboPulse?", "AiSOME?", "Skills?", "Résumé?"].map((q) => (
-              <button
-                key={q}
-                onClick={() => ask(q)}
-                className="font-pixel text-[9px] px-2 py-1 pixel-border bg-muted hover:bg-primary hover:text-primary-foreground"
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (input.trim()) ask(input);
-            }}
-            className="p-2 border-t border-border flex gap-2"
-          >
-            <input
-              maxLength={180}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              aria-label="Ask the Villager"
-              placeholder="Ask about a project…"
-              className="min-w-0 flex-1 bg-input px-2 py-1 font-display text-sm pixel-border"
-            />
-            <button className="pixel-btn !py-1 !px-3 !text-[10px]">SEND</button>
-          </form>
-        </div>
-      )}
+      <Vox current={current} open={chat} setOpen={setChat} filter={setCategory} />
     </div>
   );
 }
