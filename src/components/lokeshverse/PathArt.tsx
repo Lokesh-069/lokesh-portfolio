@@ -1,5 +1,5 @@
 // Original tile sprites. Artwork uses whole pixel steps at any board size.
-export function Sprite({ kind }: { kind: "wall" | "sand" | "bot" | "crystal" }) {
+export function Sprite({ kind }: { kind: "bot" | "crystal" }) {
   return (
     <svg
       className={"pf-" + kind}
@@ -7,27 +7,6 @@ export function Sprite({ kind }: { kind: "wall" | "sand" | "bot" | "crystal" }) 
       shapeRendering="crispEdges"
       aria-hidden="true"
     >
-      {kind === "wall" && (
-        <>
-          <path fill="#11152c" d="M0 0h24v24H0z" />
-          <path fill="#784352" d="M1 12h22v11H1z" />
-          <path fill="#452c49" d="M1 21h7v-2h4v4H1zm13 0h6v-4h3v6h-9zM5 15h4v2H5z" />
-          <path fill="#b46954" d="M2 15h3v4H2zm10 2h5v2h-5zm6 3h2v2h-2z" />
-          <path fill="#17644f" d="M1 3h22v12h-3v2h-2v-3h-5v2h-3v-2H6v2H1z" />
-          <path fill="#399b4a" d="M1 1h22v11h-5v2h-2v-2h-4v1H9v-2H5v3H2v-2H1z" />
-          <path fill="#74ca4a" d="M1 1h22v8h-3v1h-5V8h-4v2H6V8H1z" />
-          <path fill="#b6eb5f" d="M1 1h22v1H2v5H1zm3 3h4v1H4zm10-1h3v1h-3z" />
-          <path fill="#51af44" d="M7 6h4v2H7zm10 0h4v1h-4zM11 3h2v1h-2z" />
-        </>
-      )}
-      {kind === "sand" && (
-        <>
-          <path fill="#8b4e36" d="M0 1h24v22H0z" />
-          <path fill="#dfa44c" d="M1 2h22v18H1z" />
-          <path fill="#ffda77" d="M1 2h22v2H1zM4 8h5V6h6v2h-5v2H4zm10 7h3v-2h4v2h-3v2h-4z" />
-          <path fill="#bb6f37" d="M4 15h4v2H4zm13-8h3v2h-3zm-7 4h3v2h-3z" />
-        </>
-      )}
       {kind === "bot" && (
         <>
           <path
