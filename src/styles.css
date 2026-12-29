@@ -1,5 +1,4 @@
 @import "./interactions.css";
-@import "./pathfinder.css";
 @import "./portal.css";
 @import "tailwindcss" source(none);
 @source "../src";

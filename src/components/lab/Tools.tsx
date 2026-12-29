@@ -4,13 +4,12 @@ import { links, notes, resume, github, linkedin } from "./work";
 const destinations = [
   ...links.map(([title, id]) => [title, "#" + id]),
   ["Download résumé", resume],
-  ["Play AI Pathfinder", "play"],
   ["GitHub", github],
   ["LinkedIn", linkedin],
   ...projects.map((p) => [p.name, p.url ?? p.github]),
   ...notes.map((n) => [n[1], "/notes/" + n[0]]),
 ];
-export function Directory({ close, play }: { close: () => void; play: () => void }) {
+export function Directory({ close }: { close: () => void }) {
   const [q, set] = useState("");
   const ref = useRef<HTMLDialogElement>(null);
   const normalize = (s: string) =>
@@ -31,8 +30,7 @@ export function Directory({ close, play }: { close: () => void; play: () => void
   }, []);
   const follow = (href: string) => {
     close();
-    if (href === "play") play();
-    else window.location.href = href;
+    window.location.href = href;
   };
   return (
     <dialog

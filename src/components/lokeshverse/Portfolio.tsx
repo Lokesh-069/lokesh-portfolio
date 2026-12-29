@@ -122,7 +122,7 @@ function SectionHeader({ tag, title }: { tag: string; title: string }) {
   );
 }
 
-export function Portfolio({ onPlay }: { onPlay: () => void }) {
+export function Portfolio() {
   const [travel, setTravel] = useState(false);
   const [skill, setSkill] = useState("");
   const [category, setCategory] = useState("All");
@@ -248,7 +248,7 @@ export function Portfolio({ onPlay }: { onPlay: () => void }) {
   return (
     <div className="relative min-h-screen bg-background">
       <Toaster theme="dark" />
-      {travel && <Directory close={() => setTravel(false)} play={onPlay} />}
+      {travel && <Directory close={() => setTravel(false)} />}
       <PixelCursor />
       <ScrollCreeper />
       {/* persistent 3D world background */}

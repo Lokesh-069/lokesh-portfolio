@@ -1,3 +1,98 @@
+.pf-sky,
+.pf-sky .starfield {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+.pf-sky {
+  background:
+    linear-gradient(#05061ece 0%, #14164d80 48%, #08091fb8 85%, #06071bee),
+    url(/sky.svg) center/100% 100% no-repeat,
+    linear-gradient(#060722, #30286b 52%, #2d4b85 80%, #141231);
+}
+.pf-sky i {
+  position: absolute;
+  width: 3px;
+  height: 9px;
+  background: #9bfaff;
+  box-shadow: 0 0 14px #1dcffa;
+}
+.pf-sky i:after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: -3px;
+  width: 9px;
+  height: 3px;
+  background: inherit;
+}
+.pf-sky i:nth-child(odd) {
+  background: #d79aff;
+  scale: 0.7;
+}
+.pf-moon {
+  position: absolute;
+  right: 10%;
+  top: 14%;
+  width: clamp(52px, 6vw, 106px);
+  filter: drop-shadow(0 0 26px #91b2ff88);
+}
+.pf-isle {
+  position: absolute;
+  width: clamp(120px, 17vw, 330px);
+  filter: drop-shadow(0 18px 22px #0a061f7d);
+}
+.pf-left {
+  top: 27%;
+  left: -2%;
+}
+.pf-right {
+  top: 50%;
+  right: -3%;
+  scale: -0.8 0.8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-eyes {
+    transform-origin: center;
+    animation: pf-wink 4s infinite;
+  }
+  .pf-isle {
+    animation: float-block 6s ease-in-out infinite;
+  }
+  .pf-right {
+    animation-delay: -2s;
+  }
+  .pf-sky i {
+    animation: pf-glint 4s infinite;
+  }
+}
+@keyframes pf-glint {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+@keyframes pf-bob {
+  50% {
+    translate: 0 -9%;
+  }
+}
+@keyframes pf-wink {
+  0%,
+  92%,
+  96%,
+  100% {
+    scale: 1;
+  }
+  94% {
+    scale: 1 0.15;
+  }
+}
 .gate {
   position: fixed;
   inset: 0;
@@ -278,7 +373,7 @@
   .gate-actions {
     flex-direction: column;
     gap: 15px;
-    min-height: 119px;
+    min-height: 52px;
   }
   .gate-actions button {
     width: min(79vw, 290px);
@@ -323,7 +418,7 @@
   .gate-actions button {
     font-size: 9px;
     min-height: 44px;
-    width: clamp(160px, 44vw, 230px);
+    width: min(80vw, 230px);
   }
 }
 @media (max-height: 610px) and (orientation: landscape) and (max-width: 560px) {

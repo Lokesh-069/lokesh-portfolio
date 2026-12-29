@@ -1,5 +1,4 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from "react";
-import { MiniGame } from "../lokeshverse/MiniGame";
 const VoxelWorld = lazy(() =>
   import("../lokeshverse/VoxelWorld").then((m) => ({ default: m.VoxelWorld })),
 );
@@ -13,7 +12,6 @@ class Background extends Component<{ children: ReactNode }, { failed: boolean }>
   }
 }
 export default function World({ close }: { close: () => void }) {
-  const [game, play] = useState(false);
   const [gl] = useState(() => {
     try {
       return (
@@ -24,7 +22,6 @@ export default function World({ close }: { close: () => void }) {
       return false;
     }
   });
-  if (game) return <MiniGame onComplete={close} />;
   return (
     <div className="world starfield">
       <div className="worldscene">
@@ -39,11 +36,7 @@ export default function World({ close }: { close: () => void }) {
       <div className="worldmenu">
         <span className="eyebrow">Welcome to</span>
         <h2>LokeshVerse</h2>
-        <p>Guide the robot to the golden crystal.</p>
-        <button autoFocus className="action" onClick={() => play(true)}>
-          ▶ Press start
-        </button>
-        <button className="action alt" onClick={close}>
+        <button autoFocus className="action" onClick={close}>
           Back to portfolio
         </button>
       </div>
